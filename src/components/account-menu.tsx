@@ -70,6 +70,7 @@ export function AccountMenu({ name, detail, text, contrast, askAssistant }: { na
             <li><Link prefetch={false} href="/account" className={ROW}>{t("My settings")}</Link></li>
             <li><Link prefetch={false} href="/account/security" className={ROW}>{t("Password and security")}</Link></li>
             <li><Link prefetch={false} href="/account/activity" className={ROW}>{t("My recent activity")}</Link></li>
+            <li><Link prefetch={false} href="/account/help" className={ROW}>{t("Help and common questions")}</Link></li>
             {askAssistant && !pathname.startsWith("/assistant") && (
               <li>
                 <button

@@ -1785,6 +1785,8 @@ export const FIL: Record<string, string> = {
   "Password and security": "Password at seguridad",
   "My recent activity": "Aking kamakailang aktibidad",
   "Back to My settings": "Bumalik sa Aking mga setting",
+  "Open|help link": "Buksan",
+  "Common questions, how-to steps, message the administrator": "Karaniwang tanong, mga hakbang, mensahe sa administrator",
   "See something you did not do? {link} and tell your administrator.": "May nakita kang hindi mo ginawa? {link} at sabihin sa iyong administrator.",
   "Your sign-ins and what you did in the last 30 days. Only you and the auditors can see this.": "Ang mga sign-in mo at ang mga ginawa mo sa nakaraang 30 araw. Ikaw at ang mga auditor lamang ang makakakita nito.",
   "Could not load your activity. Try again in a minute.": "Hindi ma-load ang iyong aktibidad. Subukan muli pagkalipas ng isang minuto.",

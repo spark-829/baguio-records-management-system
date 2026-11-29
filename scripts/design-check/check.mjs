@@ -33,7 +33,7 @@ const ONLY = arg("only")?.split(",");
 const DISPLAY = arg("display");
 
 const PUBLIC = ["/login", "/login/forgot", "/track", "/developer", "/terms", "/privacy"];
-const SIGNED_IN = ["/", "/records", "/records/new", "/reports", "/map", "/assistant", "/help", "@record", "/admin/analytics", "/boxes", "/reports/released",
+const SIGNED_IN = ["/", "/records", "/records/new", "/reports", "/map", "/assistant", "/account/help", "@record", "/admin/analytics", "/boxes", "/reports/released",
   "/account", "/account/display", "/account/start", "/account/alerts", "/account/assistant", "/account/date-time", "/account/security", "/account/activity"];
 const VIEWPORTS = [
   { name: "phone", width: 375, height: 812 },
