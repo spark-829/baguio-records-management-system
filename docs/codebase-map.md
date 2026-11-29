@@ -31,7 +31,8 @@ MFA-pending users. All queries use `createClient()` from
 | `/reports/person-access` | Data Privacy Officer (City Legal head; admins and auditors too): who viewed a person's records, `components/person-access-report.tsx` (also on `/admin/access`) |
 | `/reports/released` | released documents logbook (records desk, office heads), CSV via `api/reports/csv?report=released` |
 | `/records/new` catalog, `/records/[id]` steps | `records/new/service-picker.tsx` (Charter services), `records/[id]/charter-steps.tsx` + `charter-step-button.tsx` (mark step done, undo); `reports/satisfaction/{page,actions}.ts` (HRMO consolidation, send summary to HRMO) |
-| `/map` | barangay map (`components/barangay-map.tsx`, `lib/baguio-map.ts`) |
+| `/admin/analytics/map` | barangay map, administrator only, tab of System analytics (`components/barangay-map.tsx`, `lib/baguio-map.ts`); old `/map` redirects |
+| `/calendar` | due dates month calendar (`components/due-calendar.tsx`); nav link only for roles in `hasCalendar()` (`lib/role-scope.ts`) |
 | `/admin/users`, `access`, `audit`, `bin`, `settings` | admin screens; `actions.ts` beside each. Users is a filtered list (`?q=&office=&role=&status=`, `?locked=1` still works) with `?edit=<id>` / `?add=1` opening the side panel (`lib/user-list.ts`) |
 | `/admin/offices`, `/admin/offices/[code]` | admin: which features each office sees (`office-features.ts`), `actions.ts` saves; `?scope=city` on `/`, `/reports`, `/records` and `/records/[id]` is the read-only city view for CMO and CAO heads (`city-overview.tsx`, `records/[id]/oversight-view.tsx`) |
 | `/admin/analytics` | admin flow analytics: `admin/analytics/page.tsx`, `charts.tsx` (server-only BarList, OpenLine, PairedColumns); one RPC `rms_admin_flow_analytics` |

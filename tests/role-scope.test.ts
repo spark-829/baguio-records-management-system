@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { auditorFlag, canAudit, canRunPersonReport, isAuditOnly, isDpo, officeFromForm } from "../src/lib/role-scope";
+import { auditorFlag, canAudit, canRunPersonReport, hasCalendar, isAuditOnly, isDpo, officeFromForm } from "../src/lib/role-scope";
 
 const OFFICE = "6f1c2d3e-4a5b-4c6d-8e9f-0a1b2c3d4e5f";
 
@@ -38,6 +38,17 @@ describe("officeFromForm", () => {
     expect(officeFromForm("")).toBeNull();
     expect(officeFromForm(null)).toBeNull();
     expect(officeFromForm("x; drop")).toBeNull();
+  });
+});
+
+describe("hasCalendar", () => {
+  it("is for the people who handle due dates", () => {
+    for (const role of ["records_officer", "dept_head", "staff"] as const) expect(hasCalendar({ role })).toBe(true);
+  });
+  it("is not for administrators, viewers or auditors", () => {
+    expect(hasCalendar({ role: "admin" })).toBe(false);
+    expect(hasCalendar({ role: "viewer" })).toBe(false);
+    expect(hasCalendar({ role: "viewer", is_auditor: true, office_id: null })).toBe(false);
   });
 });
 

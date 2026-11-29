@@ -8,15 +8,15 @@ import {
 describe("hasFeature", () => {
   it("records officer and admin see every feature except the city-wide view", () => {
     for (const role of ["records_officer", "admin"] as const) {
-      expect(hasFeature({ role, office: null }, "map")).toBe(true);
+      expect(hasFeature({ role, office: null }, "boxes")).toBe(true);
       expect(hasFeature({ role, office: null }, "oversight")).toBe(false);
     }
   });
   it("others follow the office features; null means off", () => {
-    expect(hasFeature({ role: "staff", office: { features: ["map"] } }, "map")).toBe(true);
-    expect(hasFeature({ role: "staff", office: { features: ["map"] } }, "boxes")).toBe(false);
-    expect(hasFeature({ role: "dept_head", office: { features: null } }, "map")).toBe(false);
-    expect(hasFeature({ role: "dept_head", office: null }, "map")).toBe(false);
+    expect(hasFeature({ role: "staff", office: { features: ["logbook"] } }, "logbook")).toBe(true);
+    expect(hasFeature({ role: "staff", office: { features: ["logbook"] } }, "boxes")).toBe(false);
+    expect(hasFeature({ role: "dept_head", office: { features: null } }, "logbook")).toBe(false);
+    expect(hasFeature({ role: "dept_head", office: null }, "logbook")).toBe(false);
   });
 });
 
@@ -56,34 +56,37 @@ describe("isOversight and isHrmoCss", () => {
 
 describe("parseFeatureForm and friends", () => {
   it("drops unknown keys and oversight for other offices", () => {
-    expect(parseFeatureForm("CEO", ["map", "oversight", "nope", "window"])).toEqual(["window", "map"]);
+    expect(parseFeatureForm("CEO", ["logbook", "oversight", "nope", "window", "map"])).toEqual(["window", "logbook"]);
     expect(parseFeatureForm("CMO", ["oversight", "refno"])).toEqual(["refno", "oversight"]);
   });
   it("parseFeatures drops unknown keys", () => {
-    expect(parseFeatures(["map", "x", 3])).toEqual(["map"]);
+    expect(parseFeatures(["boxes", "x", 3])).toEqual(["boxes"]);
+    // "map" is no longer an office feature (the map is an admin analytics page); old rows that still hold it are ignored
+    expect(parseFeatures(["map", "window"])).toEqual(["window"]);
     expect(parseFeatures(null)).toEqual([]);
   });
   it("counts and compares", () => {
-    expect(countOn("CEO", RECOMMENDED.CEO)).toEqual({ on: 6, of: 8 });
-    expect(countOn("CMO", RECOMMENDED.CMO)).toEqual({ on: 6, of: 9 });
+    expect(countOn("CEO", RECOMMENDED.CEO)).toEqual({ on: 5, of: 7 });
+    expect(countOn("CMO", RECOMMENDED.CMO)).toEqual({ on: 6, of: 8 });
     expect(featuresOff("CEO", RECOMMENDED.CEO)).toHaveLength(2);
     expect(featuresOff("CEO", ["window", "services", "logbook", "copies", "boxes", "map", "satisfaction"])).toEqual(["refno"]);
+    expect(differsFromRecommended("CEO", [...RECOMMENDED.CEO, "map"])).toBe(false);
     expect(featuresOff("CMO", null)).toContain("oversight");
     expect(optionalFeaturesFor("CAO")).toContain("oversight");
     expect(differsFromRecommended("CEO", RECOMMENDED.CEO)).toBe(false);
     expect(differsFromRecommended("CEO", [...RECOMMENDED.CEO].reverse())).toBe(false);
-    expect(differsFromRecommended("CEO", ["map"])).toBe(true);
+    expect(differsFromRecommended("CEO", ["window"])).toBe(true);
   });
 });
 
-describe("RECOMMENDED matches migration 20261125000200", () => {
+describe("RECOMMENDED matches migration 20261125000200 (minus the old map feature)", () => {
   const sql = readFileSync("supabase/migrations/20261125000200_rms_office_features.sql", "utf8");
   it("has 22 offices", () => expect(Object.keys(RECOMMENDED)).toHaveLength(22));
   it("same features per office", () => {
     for (const [code, feats] of Object.entries(RECOMMENDED)) {
       const m = sql.match(new RegExp(`\\('${code}',\\s+'\\{([^}]*)\\}'\\)`));
       expect(m, code).not.toBeNull();
-      expect(m![1].split(",").sort()).toEqual([...feats].sort());
+      expect(m![1].split(",").filter((k) => k !== "map").sort()).toEqual([...feats].sort());
     }
   });
 });
