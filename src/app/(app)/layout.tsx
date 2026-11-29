@@ -5,7 +5,7 @@ import { IdleLogout } from "@/components/idle-logout";
 import { AssistantLauncher } from "@/components/assistant-launcher";
 import { ROLE_LABEL } from "@/lib/labels";
 import { signOut } from "../login/actions";
-import { NavLinks } from "@/components/nav-links";
+import { HeaderScrollState, NavLinks } from "@/components/nav-links";
 import { BrandLockup, SiteFooter } from "@/components/brand";
 import { AccountMenu } from "@/components/account-menu";
 import { LogOutIcon } from "@/components/icons";
@@ -59,19 +59,16 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <a href="#main" className="sr-only z-50 rounded-lg bg-white px-4 py-3 font-semibold text-brand-800 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
         {t("Skip to main content")}
       </a>
-      {/* City-style header (after baguio.gov.ph): a tall branding band, then a teal menu band with a mint edge.
-          From xl the branding band scrolls away and the menu band stays (sticky with a negative top, see globals.css). */}
-      <header data-navband={inline ? "" : undefined} className="shell-header no-print on-dark sticky top-0 z-30 border-b-4 border-gold-500 bg-brand-700 text-white">
-        <div className="shell-bar mx-auto flex max-w-7xl items-center gap-x-2 px-4 py-3 sm:gap-x-3 xl:h-20 xl:py-0">
-          <Link prefetch={false} href="/" className="flex min-h-11 min-w-0 items-center rounded-lg">
+      {/* Header after baguio.gov.ph: one tall teal bar (88px from sm up) with the logo and two name lines split by a white rule,
+          white links with a sliding underline, and a soft shadow once the page scrolls (HeaderScrollState). */}
+      <header className="shell-header no-print on-dark sticky top-0 z-30 bg-brand-700 text-white">
+        <div className="shell-bar mx-auto flex max-w-7xl items-center gap-x-2 px-4 py-2 sm:gap-x-4 xl:gap-x-8">
+          <Link prefetch={false} href="/" className="flex min-h-11 min-w-0 items-center rounded-lg xl:shrink-0">
             <BrandLockup />
           </Link>
-          <div className="ml-auto flex items-center gap-2">
+          <NavLinks part="inline" links={links} inline={inline} />
+          <div className="ml-auto flex shrink-0 items-center gap-2">
             {me.office_id && me.role !== "admin" && <AlertBell officeCode={me.office?.code ?? null} />}
-            <div className="shell-who hidden min-w-0 max-w-[22rem] text-sm leading-tight xl:block xl:text-right" title={line2 ? `${me.full_name} · ${line2}` : me.full_name}>
-              <div className="text-base font-semibold [overflow-wrap:anywhere]">{me.full_name}</div>
-              <div className="text-brand-100 [overflow-wrap:anywhere]">{line2}</div>
-            </div>
             <AccountMenu />
             <form action={signOut} className="hidden sm:block">
               <button
@@ -89,7 +86,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             inline={inline}
             signOutSlot={
               <form action={signOut}>
-                <button className="flex min-h-12 w-full items-center gap-3 border-l-4 border-transparent px-3 text-left font-semibold text-slate-700 hover:bg-brand-50 hover:text-brand-900">
+                <button className="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left font-medium text-white hover:bg-white/10">
                   <LogOutIcon className="h-5 w-5" />
                   {t("Sign out")}
                 </button>
@@ -97,20 +94,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             }
           />
         </div>
-        {inline && (
-          <div className="shell-navband hidden border-t border-white/15 bg-brand-800 xl:block">
-            <div className="mx-auto max-w-7xl px-4">
-              <NavLinks part="inline" links={links} inline />
-            </div>
-          </div>
-        )}
-        <div className="shell-who-strip bg-brand-800 px-4 py-1.5 text-sm xl:hidden" title={line2 ? `${me.full_name} · ${line2}` : me.full_name}>
+        <div className="shell-who-strip border-t border-white/20 px-4 py-1.5 text-sm" title={line2 ? `${me.full_name} · ${line2}` : me.full_name}>
           <div className="mx-auto max-w-7xl leading-snug [overflow-wrap:anywhere]">
             <span className="font-semibold">{me.full_name}</span>
             {line2 && <span className="text-brand-100"> · {line2}</span>}
           </div>
         </div>
       </header>
+      <HeaderScrollState />
       <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-4 pt-6 pb-20 sm:pt-8"><SigninNote />{children}</main>
       <SiteFooter className="mt-12 pb-24" help />
       {!auditOnly && <AssistantLauncher userId={me.id} greeting={ctx.greeting} scope={ctx.scope} office={ctx.office} prompts={ctx.prompts} demo={isAiDemo()} />}

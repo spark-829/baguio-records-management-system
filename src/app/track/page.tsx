@@ -52,7 +52,7 @@ export default async function TrackPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="flex min-h-screen flex-col">
-      <PublicHeader width="max-w-3xl" current="/track" />
+      <PublicHeader width="max-w-3xl" />
       <main id="main" className="mx-auto w-full max-w-3xl flex-1 space-y-5 px-4 py-6 sm:py-8">
         <h1 className="text-2xl font-bold">{t("Track your document")}</h1>
         <p className="text-lg">

@@ -28,15 +28,15 @@ describe("isActive", () => {
 });
 
 describe("inlineNav", () => {
-  it("shows up to 9 links inline", () => {
-    expect(INLINE_NAV_MAX).toBe(9);
-    expect(inlineNav(9)).toBe(true);
+  it("shows up to 6 links inline", () => {
+    expect(INLINE_NAV_MAX).toBe(6);
+    expect(inlineNav(6)).toBe(true);
     expect(inlineNav(1)).toBe(true);
     expect(inlineNav(0)).toBe(true);
   });
 
-  it("folds 10 or more links into the Menu sheet", () => {
-    expect(inlineNav(10)).toBe(false);
-    expect(inlineNav(12)).toBe(false);
+  it("folds 7 or more links into the Menu sheet", () => {
+    expect(inlineNav(7)).toBe(false);
+    expect(inlineNav(9)).toBe(false);
   });
 });
