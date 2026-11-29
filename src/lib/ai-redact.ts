@@ -13,11 +13,15 @@ const ID_NUMBER = /\b\d{2,4}(?:[\s-]\d{2,7}){2,3}\b/g;
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+/** ID-like numbers (TIN, SSS) become [number]. Tracking numbers such as IN-2026-0037 have letters in front and are kept. */
+export function maskIdNumbers(text: string): string {
+  return text.replace(ID_NUMBER, (m, offset: number, all: string) => (/[A-Za-z]-$/.test(all.slice(Math.max(0, offset - 3), offset)) ? m : "[number]"));
+}
+
 export function redactText(text: unknown, people: { name: string | null | undefined; label: string }[] = []): string | null {
   if (typeof text !== "string" || !text) return null;
   let out = text.replace(EMAIL, "[email]").replace(MOBILE, "[phone]").replace(LANDLINE, "[phone]");
-  // Tracking numbers such as IN-2026-0037 have letters in front and are kept.
-  out = out.replace(ID_NUMBER, (m, offset: number, all: string) => (/[A-Za-z]-$/.test(all.slice(Math.max(0, offset - 3), offset)) ? m : "[number]"));
+  out = maskIdNumbers(out);
   for (const p of people) {
     const full = (p.name ?? "").trim();
     if (full.length < 2) continue;

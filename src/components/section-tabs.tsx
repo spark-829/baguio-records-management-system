@@ -16,13 +16,14 @@ export function DashboardTabs({ current, t }: { current: "overview" | "flow" | "
   );
 }
 
-export function PeopleTabs({ current, t }: { current: "users" | "offices"; t: Tr }) {
+export function PeopleTabs({ current, t }: { current: "users" | "offices" | "messages"; t: Tr }) {
   return (
     <TabNav
       label={t("People pages")}
       items={[
         { href: "/admin/users", label: t("Users"), current: current === "users" },
         { href: "/admin/offices", label: t("Offices"), current: current === "offices" },
+        { href: "/admin/messages", label: t("Messages"), current: current === "messages" },
       ]}
     />
   );

@@ -22,7 +22,7 @@ export type NavLink = { href: string; label: string; match?: string[] };
 /** Administrator header links (English; the layout wraps labels in t()). Related pages are tabs inside each section. */
 export const ADMIN_NAV: NavLink[] = [
   { href: "/", label: "Dashboard", match: ["/admin/analytics", "/map"] },
-  { href: "/admin/users", label: "People", match: ["/admin/offices"] },
+  { href: "/admin/users", label: "People", match: ["/admin/offices", "/admin/messages"] },
   { href: "/admin/audit", label: "Logs", match: ["/admin/access"] },
   { href: "/records", label: "Records", match: ["/admin/bin"] },
   { href: "/admin/settings", label: "Settings" },

@@ -33,13 +33,14 @@ MFA-pending users. All queries use `createClient()` from
 | `/records/new` catalog, `/records/[id]` steps | `records/new/service-picker.tsx` (Charter services), `records/[id]/charter-steps.tsx` + `charter-step-button.tsx` (mark step done, undo); `reports/satisfaction/{page,actions}.ts` (HRMO consolidation, send summary to HRMO) |
 | `/admin/analytics/map` | barangay map, administrator only, tab of the Dashboard (`components/barangay-map.tsx`, `lib/baguio-map.ts`); old `/map` redirects |
 | `/calendar` | due dates month calendar (`components/due-calendar.tsx`); nav link only for roles in `hasCalendar()` (`lib/role-scope.ts`) |
+| `/admin/messages` | admin inbox of messages from the contact form (`rms_admin_messages`); `actions.ts` marks one handled |
 | `/admin/users`, `access`, `audit`, `bin`, `settings` | admin screens; `actions.ts` beside each. Users is a filtered list (`?q=&office=&role=&status=`, `?locked=1` still works) with `?edit=<id>` / `?add=1` opening the side panel (`lib/user-list.ts`) |
 | `/admin/offices`, `/admin/offices/[code]` | admin: which features each office sees (`office-features.ts`), `actions.ts` saves; `?scope=city` on `/`, `/reports`, `/records` and `/records/[id]` is the read-only city view for CMO and CAO heads (`city-overview.tsx`, `records/[id]/oversight-view.tsx`) |
 | `/admin/analytics` | admin flow analytics ("Record flow", tab of the Dashboard): `admin/analytics/page.tsx`, `charts.tsx` (server-only BarList, OpenLine, PairedColumns, Sparkline, DayColumns); one RPC `rms_admin_flow_analytics` |
 | `/security` | "Two-step sign-in" (MFA setup); `/help` user help |
 | `/account` + `/account/{display,start,alerts,assistant,date-time,security,activity}` | My settings: `layout.tsx` + `account-nav.tsx` (side list), `section-top.tsx`, `save-button.tsx`, `actions.ts` (saves prefs cookie, `changePassword`, `signOutOthers`), `assistant/clear-chat.tsx`, `security/password-form.tsx`; menu card in `components/account-menu.tsx` |
 
-Outside `(app)`: `src/app/login` (demo accounts in a scroll box `all-accounts.tsx`, `try-as.tsx` one-click demo sign-in, `status-line.tsx` reads `/api/health`, help card, About the developer in `components/public-header.tsx`; `login/forgot` sends `rms_request_password_help`, listed on `/admin/users`; sign-in sets the `rms-signin-note` cookie shown once by `components/signin-note.tsx`, helpers in `lib/signin-extras.ts`), `terms` and `privacy` (static text in `lib/legal.ts`, page in `components/legal-page.tsx`), `mfa`, `track` (public tracking), `survey` (public Client Satisfaction Survey, server form, no client JS),
+Outside `(app)`: `src/app/login` (demo accounts in a scroll box `all-accounts.tsx`, `try-as.tsx` one-click demo sign-in, help card (`components/help-center.tsx` FAQ search + `components/contact-admin.tsx` inline form, action in `src/app/contact/actions.ts`; also used on `/help`), status pill `components/status-line.tsx` reads `/api/health`, About the developer in `components/public-header.tsx`; `login/forgot` sends `rms_request_password_help`, listed on `/admin/users`; sign-in sets the `rms-signin-note` cookie shown once by `components/signin-note.tsx`, helpers in `lib/signin-extras.ts`), `terms` and `privacy` (static text in `lib/legal.ts`, page in `components/legal-page.tsx`), `mfa`, `track` (public tracking), `survey` (public Client Satisfaction Survey, server form, no client JS),
 `developer` (public CV page).
 
 ## API: `src/app/api/`
@@ -79,7 +80,9 @@ Outside `(app)`: `src/app/login` (demo accounts in a scroll box `all-accounts.ts
 | `upload-policy.ts` | pure upload rules: limits, `encodePlan`, duplicate check, thumbnail checks, `matchesMagic` (file signature, QA-093) |
 | `session-cookie.ts` | HttpOnly 12 h auth cookies (`hardenCookie`), signed `rms-seen` idle/12 h cookie checked in middleware (QA-089) |
 | `same-origin.ts` | `isSameOrigin` for POST-only sign-out (QA-091) |
-| `ai-redact.ts` | `redactRecordForAi`, `redactText`: names, contacts, ID numbers out before AI (QA-099) |
+| `help-faq.ts` | pure: FAQ data, `faqFor` (by role), `searchFaq`, `groupFaq`, `buildFaqGroups` |
+| `contact-admin.ts` | pure: contact topics, `validateContact` (masks ID numbers) |
+| `ai-redact.ts` | `maskIdNumbers`, `redactRecordForAi`, `redactText`: names, contacts, ID numbers out before AI (QA-099) |
 | `compress-upload.ts`, `pdf-first-page.ts` | client only: hash, compress before upload, thumbnail (PDF page 1) |
 | `save-attachment.ts` | server: validate, hash, dedupe, upload, insert, clean up (used by register and attach) |
 | `arta.ts` | ARTA classes, PH working-day calendar, `addWorkingDays`, `artaProgress`; authoritative for due dates |
@@ -156,7 +159,8 @@ Functions are redefined in later migrations. **Latest definition** lives in:
 | `20261129000100_rms_dpo_person_report` | `rms_is_dpo`, latest `rms_person_access_report` (DPO may run it, sees confidential subjects) |
 | `20261129000200_rms_audit_masked` | `rms_audit_touches_confidential`, latest `rms_audit_select` (admin cannot read audit entries of confidential records), `rms_audit_entries` (Audit log page; masked for admin) |
 | `20261129000300_rms_account_prefs` | applied 2026-11-29: `rms_my_alerts_v2` (bell with due-soon days), `rms_search_records_v6` (`p_sort`), `rms_my_activity` (own sign-ins and actions), latest `rms_log_event` (adds `password_changed`, `signout_others`), index on `rms_audit_log (actor_id, created_at desc)` |
-| `20261129000400_rms_admin_dashboard_daily` | `rms_admin_dashboard_daily` (admin Dashboard daily counts, security definer, counts only) |
+| `20261129000500_rms_admin_dashboard_daily` | `rms_admin_dashboard_daily` (admin Dashboard daily counts, security definer, counts only) |
+| `20261129000400_rms_admin_messages` | applied 2026-11-30: `rms_admin_messages` (admin-read, guard + audit triggers), `rms_send_admin_message` (anyone, validated, rate-limited), `rms_admin_message_done` |
 
 Seeds: `seed.sql` (offices, types, demo users), `seed_more.sql`,
 `seed_batch3.sql` (generated by `tools/gen_*.py`; large, grep only), `seed_departments.sql` (29 demo accounts and sample window records, batch `dept-2026-11`, run as owner after the migrations).

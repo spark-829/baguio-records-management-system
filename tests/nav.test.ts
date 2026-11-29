@@ -50,6 +50,7 @@ describe("isActive with match", () => {
   });
   it("keeps People, Logs and Records current on their tab pages", () => {
     expect(on("/admin/offices/CMO", "/admin/users")).toBe(true);
+    expect(on("/admin/messages", "/admin/users")).toBe(true);
     expect(on("/admin/access", "/admin/audit")).toBe(true);
     expect(on("/admin/bin", "/records")).toBe(true);
     expect(on("/admin/accessx", "/admin/audit")).toBe(false);
