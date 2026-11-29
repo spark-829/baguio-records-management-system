@@ -14,7 +14,8 @@ import { getT } from "@/lib/i18n/server";
 import { AlertBell } from "@/components/alert-bell";
 import { assistantContext } from "@/lib/chat-prompts";
 import { isAiDemo } from "@/lib/ai-demo";
-import { hasFeature, isHrmoCss } from "@/lib/office-features";
+import { isHrmoCss } from "@/lib/office-features";
+import { hasCalendar } from "@/lib/role-scope";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const [me, settings, { t }] = await Promise.all([getProfile(), getSettings(), getT()]);
@@ -43,7 +44,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         ...(me.role !== "viewer" ? [{ href: "/records/new", label: t("Register") }] : []),
         ...(canAudit(me) ? [{ href: "/admin/access", label: t("Access history") }, { href: "/admin/audit", label: t("Audit log") }] : []),
         ...(me.role === "records_officer" ? [{ href: "/boxes", label: t("Boxes") }] : []),
-        ...(hasFeature(me, "map") ? [{ href: "/map", label: t("Map") }] : []),
+        ...(hasCalendar(me) ? [{ href: "/calendar", label: t("Calendar") }] : []),
         ...(me.role !== "staff" ? [{ href: "/reports", label: t("Reports") }] : []),
         ...(me.role === "staff" && isHrmoCss({ role: me.role, officeCode: me.office?.code, windowFlag: me.window_intake })
           ? [{ href: "/reports/satisfaction", label: t("Client satisfaction") }]

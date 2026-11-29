@@ -10,6 +10,7 @@ import {
 } from "@/lib/flow-analytics";
 import type { Period, View } from "@/lib/flow-analytics";
 import { BarList, OpenLine, PairedColumns } from "./charts";
+import { AnalyticsTabs } from "./tabs";
 
 export const metadata = { title: "System analytics" };
 
@@ -79,6 +80,8 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const periodLinks = ([30, 90, 365] as const).map((d) => ({ href: `/admin/analytics?days=${d}&view=${view}`, text: t(periodLabel(d)), current: d === days }));
 
   const header = (
+    <div className="space-y-4">
+    <AnalyticsTabs current="flow" t={t} />
     <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
       <div>
         <h1 className="text-2xl font-bold">{t("System analytics")}</h1>
@@ -88,6 +91,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         {data && <p className="mt-1 text-sm text-slate-600">{t("Figures as of {time}", { time: fmtDateTime(data.asOf, lang) })}</p>}
       </div>
       <Group label={t("Period")} links={periodLinks} />
+    </div>
     </div>
   );
 

@@ -23,3 +23,9 @@ export function officeFromForm(value: FormDataEntryValue | null): string | null 
   const v = typeof value === "string" ? value.trim() : "";
   return /^[0-9a-f-]{36}$/i.test(v) ? v : null;
 }
+
+/** Who gets the Calendar page: the people who work records against due dates (records desk, office heads, staff).
+ * Viewers only read, administrators run security and analytics, and office-less auditors only see the audit trail. */
+export function hasCalendar(p: Who): boolean {
+  return p.role === "records_officer" || p.role === "dept_head" || p.role === "staff";
+}
