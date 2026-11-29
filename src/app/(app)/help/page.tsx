@@ -3,6 +3,10 @@ import { Fragment } from "react";
 import { getProfile, getSettings, isCentral } from "@/lib/session";
 import { getT } from "@/lib/i18n/server";
 import { ComplaintChannels } from "@/components/complaint-channels";
+import { StatusLine } from "@/components/status-line";
+import { HelpCenter } from "@/components/help-center";
+import { ContactAdmin } from "@/components/contact-admin";
+import { buildFaqGroups, faqFor } from "@/lib/help-faq";
 
 export const metadata = { title: "Help" };
 
@@ -21,9 +25,11 @@ export default async function HelpPage() {
         <h1 className="text-2xl font-bold">{t("Help: how to use the system")}</h1>
         <p className="text-slate-700">{t("Pick what you want to do. Each step is one click or one box.")}</p>
       </div>
+      <StatusLine />
 
       <nav aria-label={t("Help topics")} className="card p-4">
         <ul className="grid gap-2 sm:grid-cols-2">
+          <TopicLink id="faq" title={t("Common questions")} />
           {central && <TopicLink id="log" title={t("Log a letter that just arrived")} />}
           {!central && me.role !== "viewer" && <TopicLink id="memo" title={t("Log a memo or letter your office sends")} />}
           <TopicLink id="find" title={t("Find a document")} />
@@ -38,8 +44,14 @@ export default async function HelpPage() {
           <TopicLink id="language" title={t("Change the language")} />
           <TopicLink id="bigger" title={t("Make the words bigger")} />
           <TopicLink id="safe" title={t("Signing out and keeping records safe")} />
+          <TopicLink id="contact" title={t("Message the administrator")} />
         </ul>
       </nav>
+
+      <section id="faq" aria-labelledby="faq-h" className="card scroll-mt-4 p-4">
+        <h2 id="faq-h" className="text-xl font-semibold">{t("Common questions")}</h2>
+        <HelpCenter groups={buildFaqGroups(faqFor({ signedIn: true, role: me.role }), t)} contactHref="#contact" />
+      </section>
 
       {central && (
         <Topic id="log" title={t("Log a letter that just arrived")}>
@@ -164,13 +176,16 @@ export default async function HelpPage() {
         {S("Every document you open is recorded with your name. Use records only for your work.")}
       </Topic>
 
-      <section className="card border-brand-600 bg-brand-50 p-4">
-        <h2 className="font-semibold">{t("Still stuck?")}</h2>
+      <section id="contact" aria-labelledby="contact-h" className="card scroll-mt-4 border-brand-600 bg-brand-50 p-4">
+        <h2 id="contact-h" className="font-semibold">{t("Still stuck? Message the administrator")}</h2>
         <p className="mt-1">
-          {t("Ask the Records Section or the IT staff of your office. Tell them the tracking number and what you were trying to do. Nothing you do here can break the system, and every change can be traced and corrected.")}
+          {t("Tell the administrator the tracking number and what you were trying to do. Nothing you do here can break the system, and every change can be traced and corrected.")}
         </p>
-        <p className="mt-2">
-          <Link href="/" className="btn-primary">{t("Back to the dashboard")}</Link>
+        <div className="mt-3">
+          <ContactAdmin signedIn who={me.full_name} page="/help" />
+        </div>
+        <p className="mt-3">
+          <Link href="/" className="tap-link font-semibold text-brand-700 underline">{t("Back to the dashboard")}</Link>
         </p>
       </section>
     </div>

@@ -72,7 +72,6 @@ export function LoginForm({ next = "", email = "" }: { next?: string; email?: st
           autoFocus={Boolean(email) && !state}
           defaultChecked={Boolean(state?.email)}
           required
-          aria-describedby="agree-hint"
           onInvalid={(e) => e.currentTarget.setCustomValidity(t("Please read and agree to the Terms of use and the Privacy notice before signing in."))}
           onChange={(e) => e.currentTarget.setCustomValidity("")}
         />
@@ -80,7 +79,6 @@ export function LoginForm({ next = "", email = "" }: { next?: string; email?: st
           <AgreeText text={t("I have read and agree to the {terms} and the {privacy}, and I will use records for official work only.")} terms={t("Terms of use")} privacy={t("Privacy notice")} />
         </span>
       </label>
-      <p id="agree-hint" className="-mt-3 pl-8 text-sm text-slate-600">{t("The links open in a new tab, so what you typed stays here.")}</p>
       {state?.error && <p className="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900" role="alert">{t(state.error)}</p>}
       <button className="btn-primary min-h-12 w-full text-lg" disabled={pending}>{t(pending ? "Signing in…" : "Sign in")}</button>
     </form>

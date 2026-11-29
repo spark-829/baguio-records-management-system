@@ -6,8 +6,10 @@ import { PublicHeader } from "@/components/public-header";
 import { DEMO_START, demoEmailParam, demoHref } from "@/lib/demo-accounts";
 import { AllAccounts } from "./all-accounts";
 import { TryAs } from "./try-as";
-import { StatusLine } from "./status-line";
-import { LEGAL_VARS } from "@/lib/legal";
+import { StatusLine } from "@/components/status-line";
+import { HelpCenter } from "@/components/help-center";
+import { ContactAdmin } from "@/components/contact-admin";
+import { buildFaqGroups, faqFor } from "@/lib/help-faq";
 
 
 const NOTICES: Record<string, string> = {
@@ -32,6 +34,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       </a>
       <PublicHeader developer />
       <main id="main" className="flex-1 bg-page px-4 py-8 sm:py-12">
+        <div className="mx-auto mb-6 w-full max-w-5xl"><StatusLine /></div>
         <div className="mx-auto grid w-full max-w-5xl items-start gap-8 md:grid-cols-2">
           <div className="space-y-8">
           <div className="card p-6 sm:p-8">
@@ -42,24 +45,18 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             <LoginForm next={nextPath} email={prefill} />
           </div>
           <section id="help" aria-labelledby="help-h" className="card scroll-mt-4 border-brand-600 bg-brand-50 p-5">
-            <h2 id="help-h" className="text-lg font-bold">{t("Need help signing in?")}</h2>
-            <ul className="mt-2 list-disc space-y-1.5 pl-6">
-              <li>
-                {t("Forgot your password, or is your account locked? Contact the administrator of the system for support.")}{" "}
-                <a href="/login/forgot" className="font-semibold text-brand-700 underline">{t("Ask for password help")}</a>
-              </li>
-              <li>{t("New staff member? Ask the administrator to make your own account. Accounts are never shared.")}</li>
-              <li>{t("After {n} wrong passwords the account locks for {m} minutes. Wait, or ask the administrator to unlock it.", { n: LEGAL_VARS.tries, m: LEGAL_VARS.lockMinutes })}</li>
-              <li>
-                {t("Filed a document and want to know where it is? You do not need an account.")}{" "}
-                <a href="/track" className="font-semibold text-brand-700 underline">{t("Track your document")}</a>
-              </li>
-            </ul>
+            <h2 id="help-h" className="text-lg font-bold">{t("Help and common questions")}</h2>
+            <p className="mt-1">{t("Search the questions below, or send a message to the administrator.")}</p>
+            <p className="mt-2 flex flex-wrap gap-x-5">
+              <a href="/login/forgot" className="tap-link font-semibold text-brand-700 underline">{t("Ask for password help")}</a>
+              <a href="/track" className="tap-link font-semibold text-brand-700 underline">{t("Track your document")}</a>
+            </p>
+            <HelpCenter groups={buildFaqGroups(faqFor({ signedIn: false }), t)} contactHref="#contact-admin" />
+            <div className="mt-4 border-t border-brand-200 pt-4"><ContactAdmin signedIn={false} page="/login" collapsible /></div>
             <p className="mt-3 flex flex-wrap gap-x-5">
               <a href="/terms" className="tap-link font-semibold text-brand-700 underline">{t("Terms of use")}</a>
               <a href="/privacy" className="tap-link font-semibold text-brand-700 underline">{t("Privacy notice")}</a>
             </p>
-            <StatusLine />
           </section>
           </div>
           <div>
