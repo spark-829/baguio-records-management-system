@@ -23,3 +23,13 @@ export function officeFromForm(value: FormDataEntryValue | null): string | null 
   const v = typeof value === "string" ? value.trim() : "";
   return /^[0-9a-f-]{36}$/i.test(v) ? v : null;
 }
+
+/** Data Privacy Officer: the head of the City Legal Office (mirror of rms_is_dpo()). */
+export function isDpo(p: { role: Role; office?: { code?: string | null } | null }): boolean {
+  return p.role === "dept_head" && p.office?.code === "CLO";
+}
+
+/** Who may run "who viewed this person's records" (Data Privacy Act requests): admins, auditors and the DPO. */
+export function canRunPersonReport(p: Who & { office?: { code?: string | null } | null }): boolean {
+  return canAudit(p) || isDpo(p);
+}
