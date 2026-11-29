@@ -14,6 +14,7 @@ export default async function AccountLayout({ children }: { children: React.Reac
     { href: "/account/date-time", label: t("Date and time") },
     { href: "/account/security", label: t("Password and security") },
     { href: "/account/activity", label: t("My recent activity") },
+    { href: "/account/help", label: t("Help") },
   ];
   return (
     <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8">

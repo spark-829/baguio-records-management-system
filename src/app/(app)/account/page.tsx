@@ -27,7 +27,7 @@ export default async function AccountPage() {
   const alertParts = [prefs.alertKinds.receive ? t("To receive") : null, t("late"), prefs.alertKinds.due ? t("due soon ({n} days)", { n: prefs.dueDays }) : null].filter(Boolean).join(", ");
   const alertText = alertParts.charAt(0).toUpperCase() + alertParts.slice(1);
 
-  const rows: { key: string; section: string; href: string; value: string }[] = [
+  const rows: { key: string; section: string; href: string; value: string; link?: string }[] = [
     {
       key: "Display",
       section: "Display",
@@ -50,6 +50,7 @@ export default async function AccountPage() {
       href: "/account/activity",
       value: !info || info.first || !info.previous_at ? t("This is your first sign-in.") : t("Last sign-in: {date}, {device}", { date: fmtDateTime(info.previous_at, lang, df), device: deviceLabel(info.previous_ua) }),
     },
+    { key: "Help", section: "Help", href: "/account/help", value: t("Common questions, how-to steps, message the administrator"), link: t("Open|help link") },
   ];
 
   return (
@@ -62,7 +63,7 @@ export default async function AccountPage() {
             <dd className="text-slate-700 [overflow-wrap:anywhere]">{r.value}</dd>
             <dd>
               <Link prefetch={false} href={r.href} className="inline-flex min-h-11 items-center">
-                {t("Change|settings link")}
+                {r.link ?? t("Change|settings link")}
                 <span className="sr-only"> {t(r.section)}</span>
               </Link>
             </dd>
