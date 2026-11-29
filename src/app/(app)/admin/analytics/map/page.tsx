@@ -6,14 +6,14 @@ import { tallyBarangays } from "@/lib/map-tally";
 import { isOverdue } from "@/lib/workflow";
 import { getProfile } from "@/lib/session";
 import { redirect } from "next/navigation";
-import { AnalyticsTabs } from "../tabs";
+import { DashboardTabs } from "@/components/section-tabs";
 import type { Status } from "@/lib/types";
 
 export const metadata = { title: "Barangay map" };
 
 const DONE: Status[] = ["completed", "released", "archived"];
 
-/** Where documents come from or go to, by barangay. Administrator only, as part of System analytics. Only records the account may see are counted. */
+/** Where documents come from or go to, by barangay. Administrator only, as a tab of the Dashboard. Only records the account may see are counted. */
 export default async function MapPage({ searchParams }: { searchParams: Promise<{ show?: string; b?: string }> }) {
   const [{ t }, { show, b }, me] = await Promise.all([getT(), searchParams, getProfile()]);
   if (me.role !== "admin") redirect("/");
@@ -60,7 +60,7 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
 
   return (
     <div className="space-y-4">
-      <AnalyticsTabs current="map" t={t} />
+      <DashboardTabs current="map" t={t} />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">{t("Barangay map")}</h1>

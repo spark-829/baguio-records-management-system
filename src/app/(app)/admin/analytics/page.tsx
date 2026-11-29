@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getT } from "@/lib/i18n/server";
+import { getT, pageTitle } from "@/lib/i18n/server";
 import { getProfile } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { fmtDateTime } from "@/lib/labels";
@@ -10,9 +10,9 @@ import {
 } from "@/lib/flow-analytics";
 import type { Period, View } from "@/lib/flow-analytics";
 import { BarList, OpenLine, PairedColumns } from "./charts";
-import { AnalyticsTabs } from "./tabs";
+import { DashboardTabs } from "@/components/section-tabs";
 
-export const metadata = { title: "System analytics" };
+export const generateMetadata = pageTitle("Record flow");
 
 type SP = { days?: string | string[]; view?: string | string[] };
 
@@ -81,10 +81,10 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
 
   const header = (
     <div className="space-y-4">
-    <AnalyticsTabs current="flow" t={t} />
+    <DashboardTabs current="flow" t={t} />
     <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
       <div>
-        <h1 className="text-2xl font-bold">{t("System analytics")}</h1>
+        <h1 className="text-2xl font-bold">{t("Record flow")}</h1>
         <p className="mt-1 max-w-prose text-slate-600">
           {t("Where records get stuck, and whether the offices are keeping up. Counts include every office.")}
         </p>

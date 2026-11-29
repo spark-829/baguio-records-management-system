@@ -122,6 +122,14 @@ export function savedViews(officeCode?: string | null, recordsDesk = true): Save
   return views;
 }
 
+/** The administrator's Records tab row: All and Late (her CMO office is not her desk), then the Bin page. No records actions. */
+export function adminRecordTabs(f: SearchFilters, current: string | null): { key: string; href: string; label: string; current: boolean }[] {
+  return [
+    ...savedViews(null, false).map((v) => ({ key: v.key, href: viewHref(f, v), label: v.label, current: current === v.key })),
+    { key: "bin", href: "/admin/bin", label: "Bin", current: current === "bin" },
+  ];
+}
+
 const VIEW_KEYS = ["person", "status", "direction", "office", "docType", "from", "to", "overdue", "here", "open", "priority", "tx", "box", "at"] as const;
 const norm = (x: unknown) => (x === false || x === "" || x == null ? undefined : x);
 

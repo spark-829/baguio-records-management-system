@@ -1,4 +1,4 @@
-/** Pure logic for the administrator's Security overview (the home page for admins). */
+/** Pure logic for the administrator's Dashboard (the home page for admins). */
 
 export interface SecuritySummary {
   asOf: string;
@@ -84,8 +84,13 @@ export interface AttentionItem {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** What needs the administrator, most urgent first, at most 6. `fmt` formats a timestamp for the audit-age row. */
-export function attentionItems(s: SecuritySummary, now: Date, fmt: (iso: string) => string = (iso) => iso): AttentionItem[] {
+/** What needs the administrator, most urgent first, at most 7. `fmt` formats a timestamp for the audit-age row. */
+export function attentionItems(
+  s: SecuritySummary,
+  now: Date,
+  fmt: (iso: string) => string = (iso) => iso,
+  extra: { passwordHelpOpen?: number } = {},
+): AttentionItem[] {
   const items: AttentionItem[] = [];
   if (s.lockedNow > 0) {
     items.push({
@@ -134,10 +139,28 @@ export function attentionItems(s: SecuritySummary, now: Date, fmt: (iso: string)
       linkKey: "See who",
     });
   }
+  const help = extra.passwordHelpOpen ?? 0;
+  if (help > 0) {
+    items.push({
+      tone: "check",
+      key: help === 1 ? "1 person asked for password help." : "{n} people asked for password help.",
+      vars: { n: help },
+      href: "/admin/users#pw-help-h",
+      linkKey: "Open requests",
+    });
+  }
   if (s.audit) {
     const at = s.audit.checkedAt;
     const old = !at || now.getTime() - new Date(at).getTime() > DAY_MS;
-    if (s.audit.pending > 0 || old) {
+    if (s.audit.pending > 0) {
+      items.push({
+        tone: "check",
+        key: s.audit.pending === 1 ? "1 new audit log entry has not been checked yet." : "{n} new audit log entries have not been checked yet.",
+        vars: { n: s.audit.pending },
+        href: "/admin/audit",
+        linkKey: "Open Audit log",
+      });
+    } else if (old) {
       items.push({
         tone: "check",
         key: at ? "The audit log was last checked {date}." : "The audit log has not been checked yet.",
@@ -147,11 +170,55 @@ export function attentionItems(s: SecuritySummary, now: Date, fmt: (iso: string)
       });
     }
   }
-  return items.slice(0, 6);
+  return items.slice(0, 7);
 }
 
 export function findingText(n: number): { key: string; vars: Record<string, number> } {
   if (n <= 0) return { key: "Nothing needs you right now.", vars: {} };
   if (n === 1) return { key: "1 thing needs you today.", vars: {} };
   return { key: "{n} things need you today.", vars: { n } };
+}
+
+export type HealthTone = "ok" | "check" | "act" | "unknown";
+export const HEALTH_BADGE: Record<HealthTone, { word: string; cls: string }> = {
+  ok: { word: "OK", cls: "bg-emerald-100 text-emerald-900" },
+  check: { word: "Check", cls: "bg-amber-100 text-amber-900" },
+  act: { word: "Act now", cls: "bg-red-100 text-red-800" },
+  unknown: { word: "Unknown", cls: "bg-amber-100 text-amber-900" },
+};
+export interface HealthRow { name: string; href: string; tone: HealthTone; key: string; vars: Record<string, string | number> }
+
+/** The System health card: audit check, second sign-in step, locked accounts. One plain sentence each. */
+export function healthRows(s: SecuritySummary, now: Date, fmt: (iso: string) => string = (iso) => iso): HealthRow[] {
+  let audit: HealthRow;
+  const au = s.audit;
+  const base = { name: "Audit log check", href: "/admin/audit" };
+  if (au === null) {
+    audit = { ...base, tone: "unknown", key: "Could not check the audit log right now.", vars: {} };
+  } else if (au.pending > 0) {
+    audit = { ...base, tone: "check", key: au.pending === 1 ? "1 new entry not checked yet." : "{n} new entries not checked yet.", vars: { n: au.pending } };
+  } else if (!au.checkedAt) {
+    audit = { ...base, tone: "check", key: "The audit log has not been checked yet.", vars: {} };
+  } else if (now.getTime() - new Date(au.checkedAt).getTime() > DAY_MS) {
+    audit = { ...base, tone: "check", key: "Last checked {date}.", vars: { date: fmt(au.checkedAt) } };
+  } else {
+    audit = { ...base, tone: "ok", key: "All {total} entries checked {time}.", vars: { total: au.total, time: fmt(au.checkedAt) } };
+  }
+  const allMfa = s.admins.withMfa >= s.admins.total;
+  const mfa: HealthRow = {
+    name: "Second sign-in step for administrators",
+    href: "/admin/users?role=admin",
+    tone: allMfa ? "ok" : "act",
+    key: allMfa ? "All {b} administrators use it." : "{a} of {b} administrators use it.",
+    vars: { a: s.admins.withMfa, b: s.admins.total },
+  };
+  const n = s.lockedNow;
+  const locked: HealthRow = {
+    name: "Locked accounts",
+    href: "/admin/users?locked=1",
+    tone: n === 0 ? "ok" : "act",
+    key: n === 0 ? "No accounts are locked." : n === 1 ? "1 account is locked now." : "{n} accounts are locked now.",
+    vars: { n },
+  };
+  return [audit, mfa, locked];
 }

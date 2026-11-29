@@ -1,3 +1,4 @@
+import { PeopleTabs } from "@/components/section-tabs";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getT } from "@/lib/i18n/server";
@@ -17,6 +18,7 @@ export default async function OfficesPage() {
   const offices = (data ?? []) as { id: string; code: string; name: string; features: string[] | null }[];
   return (
     <div className="space-y-4">
+      <PeopleTabs current="offices" t={t} />
       <div>
         <h1 className="text-2xl font-bold">{t("Offices")}</h1>
         <p className="max-w-3xl text-slate-700">{t("Choose which features each office sees. Turning a feature off only hides it. Nothing is deleted.")}</p>

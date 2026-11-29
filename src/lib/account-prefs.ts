@@ -101,7 +101,7 @@ export function landingOptions(who: Who): LandingOption[] {
     ];
   if (who.role === "admin")
     return [
-      { key: "start", label: "Security overview", href: "/" },
+      { key: "start", label: "Dashboard", href: "/" },
       { key: "records", label: "Records", href: "/records" },
     ];
   return [

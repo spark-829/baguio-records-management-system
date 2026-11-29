@@ -170,7 +170,7 @@ Use these patterns; do not invent a new one for the same job.
   Records. Start screens by role come from `startScreen(me)` in
   `src/lib/office-features.ts`: records desk, office window (window clerk),
   office head ("Needs your decision" and the office's late list), plain
-  dashboard for other staff and read-only accounts, Security overview for the
+  dashboard for other staff and read-only accounts, Dashboard (Overview, Record flow, Barangay map tabs) for the
   Administrator. The month calendar sits below, behind "Show month calendar".
   `isRecordsDesk` (any records officer) only changes desk wording and the
   desk's extra tabs and service picker order.

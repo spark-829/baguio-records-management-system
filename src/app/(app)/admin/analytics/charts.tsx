@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** Server-rendered chart marks for System analytics. No client JS, no chart library; every mark is aria-hidden and its numbers sit in text or a table. */
+/** Server-rendered chart marks for Record flow and the Dashboard. No client JS, no chart library; every mark is aria-hidden and its numbers sit in text or a table. */
 
 export interface BarRow {
   key: string;
@@ -132,6 +132,43 @@ export function PairedColumns({
           </div>
         </div>
         <XLabels labels={labels} n={n} center />
+      </div>
+    </div>
+  );
+}
+
+/** Tiny trend line for a stat tile (Overview only). y runs from 0 to the series maximum; an all-zero series sits on the baseline. Numbers are in the daily table. */
+export function Sparkline({ values }: { values: number[] }) {
+  const n = values.length;
+  if (!n) return null;
+  const top = Math.max(0, ...values) || 1;
+  const x = (i: number) => (n <= 1 ? 50 : (i / (n - 1)) * 100);
+  const y = (v: number) => 31 - (v / top) * 30;
+  return (
+    <svg viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true" focusable="false" className="block h-8 w-full shrink-0 sm:w-28">
+      <polyline points={values.map((v, i) => `${x(i)},${y(v)}`).join(" ")} fill="none" stroke="var(--color-brand-700)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
+
+/** One column per day, single series, square corners, 2px gaps, 0 baseline. */
+export function DayColumns({ values, ticks, labels }: { values: number[]; ticks: number[]; labels: { index: number; text: string }[] }) {
+  const top = ticks[ticks.length - 1] || 1;
+  return (
+    <div aria-hidden="true" className="grid grid-cols-[2.5rem_1fr] gap-x-2">
+      <YAxis ticks={ticks} top={top} />
+      <div>
+        <div className="relative h-[200px]">
+          {ticks.map((v) => (
+            <span key={v} className="absolute inset-x-0 border-t border-line" style={{ top: 100 - (v / top) * 100 + "%" }} />
+          ))}
+          <div className="absolute inset-0 flex items-end gap-[2px]">
+            {values.map((v, i) => (
+              <span key={i} className="block flex-1 bg-brand-700" style={{ height: (v / top) * 100 + "%" }} />
+            ))}
+          </div>
+        </div>
+        <XLabels labels={labels} n={values.length} center />
       </div>
     </div>
   );
