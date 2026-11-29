@@ -23,7 +23,7 @@ export async function GET() {
     p_show_receive: p.alertKinds.receive,
     p_show_due: p.alertKinds.due,
   });
-  // Deployed before 20261129000100: use the old bell.
+  // Deployed before 20261129000300: use the old bell.
   if (error?.code === "PGRST202") ({ data, error } = await ctx.supabase.rpc("rms_my_alerts", { p_limit: 8 }));
   if (error) return NextResponse.json({ error: "Could not load alerts" }, { status: 500, headers: NO_STORE });
   return NextResponse.json(parseAlerts(data), { headers: NO_STORE });

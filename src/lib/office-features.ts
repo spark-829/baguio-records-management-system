@@ -1,7 +1,9 @@
 import type { Role } from "./types";
 
 /** Features an administrator can turn on or off per office (hiding only; nothing is ever deleted). */
-export const FEATURES = ["window", "services", "logbook", "copies", "boxes", "map", "satisfaction", "refno"] as const;
+// "map" was dropped 2026-11-29: the barangay map is now an administrator analytics page, not an office feature.
+// Old rows may still hold "map"; parseFeatures ignores it.
+export const FEATURES = ["window", "services", "logbook", "copies", "boxes", "satisfaction", "refno"] as const;
 export type FeatureKey = (typeof FEATURES)[number] | "oversight";
 
 export const FEATURE_LABEL: Record<FeatureKey, string> = {
@@ -10,7 +12,6 @@ export const FEATURE_LABEL: Record<FeatureKey, string> = {
   logbook: "Released documents logbook",
   copies: "Requests for copy",
   boxes: "Boxes",
-  map: "Barangay map",
   satisfaction: "Client satisfaction report",
   refno: "Reference number field",
   oversight: "City-wide view",
@@ -22,7 +23,6 @@ export const FEATURE_HINT: Record<FeatureKey, string> = {
   logbook: "A list of documents released to clients, with who received them.",
   copies: "Clients can ask for copies of records this office keeps.",
   boxes: "Storage boxes with labels for paper files.",
-  map: "Records counted by barangay on a map.",
   satisfaction: "Monthly survey results for this office.",
   refno: "A box for the number from another system, such as a permit number.",
   oversight: "Department heads can watch lateness in every office, read-only.",
@@ -30,30 +30,30 @@ export const FEATURE_HINT: Record<FeatureKey, string> = {
 
 export const REF_LABEL_DEFAULT = "Reference no. from another system";
 
-/** Same sets as migration 20261125000200 (a test compares them). */
+/** Same sets as migration 20261125000200 minus "map" (a test compares them). */
 export const RECOMMENDED: Record<string, FeatureKey[]> = {
   CMO: ["services", "satisfaction", "refno", "window", "logbook", "oversight"],
   CAO: ["services", "satisfaction", "refno", "window", "logbook", "oversight"],
-  CEO: ["services", "satisfaction", "refno", "window", "logbook", "map"],
+  CEO: ["services", "satisfaction", "refno", "window", "logbook"],
   CTO: ["services", "satisfaction", "refno", "window", "logbook"],
   CBO: ["services", "satisfaction", "refno"],
   HRMO: ["services", "satisfaction", "refno", "window", "logbook", "copies"],
   CLO: ["services", "satisfaction", "refno", "window", "logbook", "copies"],
-  CPDO: ["services", "satisfaction", "refno", "window", "logbook", "map"],
+  CPDO: ["services", "satisfaction", "refno", "window", "logbook"],
   SP: ["services", "satisfaction", "refno", "window", "logbook", "copies", "boxes"],
   CACCO: ["services", "satisfaction", "refno", "window"],
-  CASSO: ["services", "satisfaction", "refno", "window", "logbook", "copies", "map"],
-  CBAO: ["services", "satisfaction", "refno", "window", "logbook", "copies", "map"],
+  CASSO: ["services", "satisfaction", "refno", "window", "logbook", "copies"],
+  CBAO: ["services", "satisfaction", "refno", "window", "logbook", "copies"],
   CCRO: ["services", "satisfaction", "refno", "window", "logbook", "copies", "boxes"],
-  CEPMO: ["services", "satisfaction", "refno", "window", "logbook", "map"],
-  CGSO: ["services", "satisfaction", "refno", "logbook", "copies", "boxes", "map"],
-  HSO: ["services", "satisfaction", "refno", "window", "logbook", "map"],
-  CSWDO: ["services", "satisfaction", "refno", "window", "logbook", "map"],
+  CEPMO: ["services", "satisfaction", "refno", "window", "logbook"],
+  CGSO: ["services", "satisfaction", "refno", "logbook", "copies", "boxes"],
+  HSO: ["services", "satisfaction", "refno", "window", "logbook"],
+  CSWDO: ["services", "satisfaction", "refno", "window", "logbook"],
   CTCAO: ["services", "satisfaction", "refno", "window", "logbook"],
-  CVAO: ["services", "satisfaction", "refno", "window", "logbook", "map"],
-  "CMO-PLD": ["services", "satisfaction", "refno", "window", "logbook", "map"],
+  CVAO: ["services", "satisfaction", "refno", "window", "logbook"],
+  "CMO-PLD": ["services", "satisfaction", "refno", "window", "logbook"],
   PESO: ["services", "satisfaction", "refno", "window", "logbook"],
-  CDRRMO: ["services", "satisfaction", "refno", "window", "logbook", "map"],
+  CDRRMO: ["services", "satisfaction", "refno", "window", "logbook"],
 };
 
 const ALL_KEYS: readonly string[] = [...FEATURES, "oversight"];

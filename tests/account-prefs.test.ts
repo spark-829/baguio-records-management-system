@@ -45,10 +45,10 @@ describe("landing", () => {
     expect(landingOptions(admin).map((o) => o.key)).toEqual(["start", "records"]);
     expect(landingOptions(auditor).map((o) => o.key)).toEqual(["audit", "access"]);
     expect(landingOptions(staff).map((o) => o.key)).toEqual(["start", "records", "calendar"]);
-    expect(landingOptions(officer).map((o) => o.href)).toEqual(["/", "/records", "/?cal=month"]);
+    expect(landingOptions(officer).map((o) => o.href)).toEqual(["/", "/records", "/calendar"]);
   });
   it("falls back to the first option", () => {
-    expect(landingPath("calendar", staff)).toBe("/?cal=month");
+    expect(landingPath("calendar", staff)).toBe("/calendar");
     expect(landingPath("calendar", admin)).toBe("/");
     expect(landingPath("records", auditor)).toBe("/admin/audit");
     expect(landingPath("access", auditor)).toBe("/admin/access");

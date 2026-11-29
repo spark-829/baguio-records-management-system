@@ -70,14 +70,16 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
   const { t, lang } = await getT();
   const limit = more ? 500 : 50;
   const supabase = await createClient();
-  let q = supabase.from("rms_audit_log").select("id, table_name, row_id, action, old_data, new_data, actor_id, created_at, ip").order("created_at", { ascending: false }).limit(limit);
-  if (table) q = q.eq("table_name", table);
-  const [{ data: rows }, { data: people }, chain] = await Promise.all([
+  // rms_audit_entries: admins get entries of confidential records with their contents masked in the database.
+  const q = supabase.rpc("rms_audit_entries", { p_table: table ?? undefined, p_limit: limit });
+  const [{ data: rowsData }, { data: people }, chain] = await Promise.all([
     q,
     supabase.from("rms_profiles").select("id, full_name"),
     supabase.rpc("rms_verify_audit_chain"),
   ]);
   if (chain.error) console.error("rms_verify_audit_chain failed:", chain.error);
+  type AuditRow = { id: number; table_name: string; row_id: string; action: string; old_data: Record<string, unknown> | null; new_data: Record<string, unknown> | null; actor_id: string | null; created_at: string; ip: string | null };
+  const rows = (rowsData ?? null) as AuditRow[] | null;
   const names = new Map((people ?? []).map((p) => [p.id, p.full_name]));
   // After the verify call, so the coverage numbers include what it just checked. Left out if it fails.
   let coverage: ReturnType<typeof checkCoverageText> | null = null;

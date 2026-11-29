@@ -1,6 +1,6 @@
 // My settings: the preference cookie, its whitelist parser and the form parsers. Pure (no server imports) so tests can use it.
 import type { DateFmt, TimeFmt } from "./labels";
-import { isAuditOnly } from "./role-scope";
+import { hasCalendar, isAuditOnly } from "./role-scope";
 import type { Role } from "./types";
 
 export type { DateFmt, TimeFmt };
@@ -107,7 +107,7 @@ export function landingOptions(who: Who): LandingOption[] {
   return [
     { key: "start", label: "Start screen (Dashboard)", href: "/" },
     { key: "records", label: "Records", href: "/records" },
-    { key: "calendar", label: "Calendar", href: "/?cal=month" },
+    ...(hasCalendar(who) ? [{ key: "calendar" as const, label: "Calendar", href: "/calendar" }] : []),
   ];
 }
 

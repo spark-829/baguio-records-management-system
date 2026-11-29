@@ -46,7 +46,7 @@ export function BarangayMap({ tally, picked, pickedList, onlyOpen }: { tally: Ba
     const p = new URLSearchParams();
     if (onlyOpen) p.set("show", "open");
     if (name) p.set("b", name);
-    start(() => router.push(`/map${p.size ? `?${p}` : ""}`, { scroll: false }));
+    start(() => router.push(`/admin/analytics/map${p.size ? `?${p}` : ""}`, { scroll: false }));
   }
   const label = (n: number) => t(n === 1 ? "{n} record" : "{n} records", { n });
 

@@ -77,6 +77,11 @@ export function profileText(action: string, data: Record<string, unknown> | null
  * the admin cannot see, is replaced. Returns null when nothing needs hiding.
  */
 export function adminMaskedText(table: string, d: Record<string, unknown>, lk: RouteLookups): string | null {
+  // Entries the database already masked (rms_audit_entries) carry only tracking_no or record_id.
+  if (d.masked === true) {
+    const tn = String(d.tracking_no ?? lk.tracking.get(String(d.record_id ?? "")) ?? "");
+    return tn ? `${tn}: confidential record (details hidden)` : "Confidential record (details hidden)";
+  }
   if (table === "rms_records") {
     return d.confidentiality === "confidential" ? `${String(d.tracking_no ?? "")}: confidential record (details hidden)`.trim() : null;
   }

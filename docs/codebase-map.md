@@ -28,9 +28,11 @@ MFA-pending users. All queries use `createClient()` from
 | `/assistant` | `assistant/chat.tsx` (records chat, also used in the right-hand panel of `components/assistant-launcher.tsx`) |
 | `/reports`, `/reports/offices`, `/reports/retention`, `/reports/satisfaction`, `/reports/step-times` (records desk) | reports, CSV via `api/reports/csv` |
 | `/boxes`, `/boxes/new`, `/boxes/[id]`, `/boxes/[id]/edit`, `/boxes/[id]/label` (records desk; box page readable by staff) | storage boxes: `boxes/{page,box-form,actions}`, A6 label with QR; `records/[id]/paper-forms.tsx` (put in a box, record delivery), `sending-card.tsx` |
+| `/reports/person-access` | Data Privacy Officer (City Legal head; admins and auditors too): who viewed a person's records, `components/person-access-report.tsx` (also on `/admin/access`) |
 | `/reports/released` | released documents logbook (records desk, office heads), CSV via `api/reports/csv?report=released` |
 | `/records/new` catalog, `/records/[id]` steps | `records/new/service-picker.tsx` (Charter services), `records/[id]/charter-steps.tsx` + `charter-step-button.tsx` (mark step done, undo); `reports/satisfaction/{page,actions}.ts` (HRMO consolidation, send summary to HRMO) |
-| `/map` | barangay map (`components/barangay-map.tsx`, `lib/baguio-map.ts`) |
+| `/admin/analytics/map` | barangay map, administrator only, tab of System analytics (`components/barangay-map.tsx`, `lib/baguio-map.ts`); old `/map` redirects |
+| `/calendar` | due dates month calendar (`components/due-calendar.tsx`); nav link only for roles in `hasCalendar()` (`lib/role-scope.ts`) |
 | `/admin/users`, `access`, `audit`, `bin`, `settings` | admin screens; `actions.ts` beside each. Users is a filtered list (`?q=&office=&role=&status=`, `?locked=1` still works) with `?edit=<id>` / `?add=1` opening the side panel (`lib/user-list.ts`) |
 | `/admin/offices`, `/admin/offices/[code]` | admin: which features each office sees (`office-features.ts`), `actions.ts` saves; `?scope=city` on `/`, `/reports`, `/records` and `/records/[id]` is the read-only city view for CMO and CAO heads (`city-overview.tsx`, `records/[id]/oversight-view.tsx`) |
 | `/admin/analytics` | admin flow analytics: `admin/analytics/page.tsx`, `charts.tsx` (server-only BarList, OpenLine, PairedColumns); one RPC `rms_admin_flow_analytics` |
@@ -52,7 +54,8 @@ Outside `(app)`: `src/app/login` (demo accounts in a scroll box `all-accounts.ts
 | --- | --- |
 | `doc-types.ts` | `matchDocType` (old type names such as "Request / Complaint" map to "Request"), `seriesLabel` (file plan code and series) |
 | `session.ts` | `getProfile`, `isCentral`, `getSettings` |
-| `role-scope.ts` | pure: `canAudit` (mirror of `rms_is_auditor`), `isAuditOnly` (auditor with no office: audit pages only), `auditorFlag`, `officeFromForm` |
+| `role-scope.ts` | pure: `canAudit` (mirror of `rms_is_auditor`), `isAuditOnly` (auditor with no office: audit pages only), `auditorFlag`, `officeFromForm`, `isDpo` (mirror of `rms_is_dpo`), `canRunPersonReport` |
+| `access-events.ts` | access log event labels |
 | `types.ts`, `labels.ts` | Role/Status/Profile types; labels, `STATUS_ORDER`, `maskName`, dates (`fmtDate`, `fmtDateTime`, `fmtTime` take the person's date format) |
 | `workflow.ts` | actions, `allowedActions`, `nextStatus`, `isOverdue`, `isAlreadyReceived`, `primaryAction`, `actionButtons`, `BUTTON_LABEL`, `canAttach` (mirror of `rms_can_attach`; admins get no record actions) |
 | `security-hub.ts`, `flow-analytics.ts` | pure: admin Security overview parser, attention items, finding text; System analytics parser, ranking, ticks, open-pile line, top-N-plus-other, KPI comparison, text helpers |
@@ -117,7 +120,7 @@ Functions are redefined in later migrations. **Latest definition** lives in:
 | `20261120000100_rms_schema` | tables, RLS base, `rms_records_after_insert`, `rms_touch_updated_at` |
 | `20261120000200_rms_search_ai_admin` | `rms_search_records` (first version) |
 | `20261120000400_rms_security` | `rms_my_role`, `rms_my_office`, `rms_can_view`, soft delete/restore, login lockout, access log, `rms_person_access_report`, `rms_setting` |
-| `20261121000100_rms_pentest_fixes` | guard triggers (records guards moved on to 20261125000500; the attachments and routes guards moved on too), `rms_can_attach` (moved on to 20261124000300), `rms_log_event` (moved on to 20261129000100) |
+| `20261121000100_rms_pentest_fixes` | guard triggers (records guards moved on to 20261125000500; the attachments and routes guards moved on too), `rms_can_attach` (moved on to 20261124000300), `rms_log_event` (moved on to 20261129000300) |
 | `20261121000200_rms_public_tracking` | `rms_new_track_code` |
 | `20261122000200_rms_qa_wave2` | `rms_search_records`, `rms_public_track`, audit hash function, `rms_today`, `rms_record_bin_history` |
 | `20261122000300_rms_ai_budget_scan` | `rms_audit` (audit trigger), `rms_ai_cap`, `rms_ai_spend_summary`, `rms_ai_cache_get` |
@@ -149,8 +152,10 @@ Functions are redefined in later migrations. **Latest definition** lives in:
 | `20261126000300_rms_qa_nov26_privacy_audit` | applied 2026-11-26: `rms_profiles.is_auditor` + `rms_is_auditor` (QA-097), privacy request doc type (QA-098), `rms_log_access_many` + latest `rms_person_access_report` (QA-100) |
 | `20261126000400_rms_qa095_need_to_know` | applied 2026-11-26: public records only for involved offices (QA-095) |
 | `20261126000500_rms_signin_extras` | applied 2026-11-26: `rms_password_help` (admin-read, append-only, audit) + `rms_request_password_help` (anon, rate-limited) + `rms_password_help_done`; `rms_my_signin_info` (last sign-in, new IP, earlier browsers) |
-| `20261126000600_rms_admin_confidential_mask` | applied 2026-11-26: latest `rms_can_view` and `rms_records_select` (admin sees no confidential records), `rms_admin_bin` (Bin, confidential subjects hidden), `rms_record_id_by_tracking` (access history record filter), latest `rms_person_access_report` |
-| `20261129000100_rms_account_prefs` | applied 2026-11-29: `rms_my_alerts_v2` (bell with due-soon days), `rms_search_records_v6` (`p_sort`), `rms_my_activity` (own sign-ins and actions), latest `rms_log_event` (adds `password_changed`, `signout_others`), index on `rms_audit_log (actor_id, created_at desc)` |
+| `20261126000600_rms_admin_confidential_mask` | applied 2026-11-26: latest `rms_can_view` and `rms_records_select` (admin sees no confidential records), `rms_admin_bin` (Bin, confidential subjects hidden), `rms_record_id_by_tracking` (access history record filter), `rms_person_access_report` (moved on to 20261129000100) |
+| `20261129000100_rms_dpo_person_report` | `rms_is_dpo`, latest `rms_person_access_report` (DPO may run it, sees confidential subjects) |
+| `20261129000200_rms_audit_masked` | `rms_audit_touches_confidential`, latest `rms_audit_select` (admin cannot read audit entries of confidential records), `rms_audit_entries` (Audit log page; masked for admin) |
+| `20261129000300_rms_account_prefs` | applied 2026-11-29: `rms_my_alerts_v2` (bell with due-soon days), `rms_search_records_v6` (`p_sort`), `rms_my_activity` (own sign-ins and actions), latest `rms_log_event` (adds `password_changed`, `signout_others`), index on `rms_audit_log (actor_id, created_at desc)` |
 
 Seeds: `seed.sql` (offices, types, demo users), `seed_more.sql`,
 `seed_batch3.sql` (generated by `tools/gen_*.py`; large, grep only), `seed_departments.sql` (29 demo accounts and sample window records, batch `dept-2026-11`, run as owner after the migrations).

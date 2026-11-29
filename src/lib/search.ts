@@ -58,7 +58,7 @@ async function rpc(supabase: SupabaseClient, f: SearchFilters, limit: number, ex
     p_priority: f.priority || null,
   };
   let { data, error } = await supabase.rpc("rms_search_records_v6", { ...args, p_sort: sort });
-  // Deployed before 20261129000100: the old search has no sort choice.
+  // Deployed before 20261129000300: the old search has no sort choice.
   if (error && (error.code === "PGRST202" || error.message.includes("rms_search_records_v6"))) ({ data, error } = await supabase.rpc("rms_search_records_v5", args));
   if (error) throw new Error(error.message);
   return (data ?? []) as SearchRow[];
