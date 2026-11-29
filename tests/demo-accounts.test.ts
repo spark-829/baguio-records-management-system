@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEMO_OFFICES, DEMO_START, demoAccountCount, demoEmailParam, demoHref } from "../src/lib/demo-accounts";
+import { DEMO_OFFICES, DEMO_START, demoAccountCount, demoEmailParam, demoHref, isDemoAccount } from "../src/lib/demo-accounts";
 
 describe("demo accounts", () => {
   it("lists all 42 live demo accounts once per office", () => {
@@ -20,5 +20,11 @@ describe("demo accounts", () => {
   it("builds a prefill link that keeps next", () => {
     expect(demoHref("sp.head@rms-demo.test", "")).toBe("/login?email=sp.head%40rms-demo.test#password");
     expect(demoHref("sp.head@rms-demo.test", "/records")).toBe("/login?email=sp.head%40rms-demo.test&next=%2Frecords#password");
+  });
+  it("knows the shared demo accounts only, not every @rms-demo.test email", () => {
+    expect(isDemoAccount("Records@rms-demo.test")).toBe(true);
+    expect(isDemoAccount(" admin@rms-demo.test ")).toBe(true);
+    expect(isDemoAccount("new.user@rms-demo.test")).toBe(false);
+    expect(isDemoAccount(null)).toBe(false);
   });
 });

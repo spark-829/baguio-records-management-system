@@ -6,6 +6,7 @@ import { SEEN_COOKIE, hardenCookie, signSeen } from "@/lib/session-cookie";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/server";
 import { safeNextPath } from "@/lib/safe-next";
+import { PREFS_COOKIE, landingPath, parsePrefs, type Who } from "@/lib/account-prefs";
 import { SIGNIN_NOTE_COOKIE, SIGNIN_NOTE_SECONDS, buildSigninNote, encodeSigninNote, type SigninInfo } from "@/lib/signin-extras";
 
 type LoginState = { error?: string; email?: string } | undefined;
@@ -62,7 +63,15 @@ export async function signIn(_prev: LoginState, formData: FormData): Promise<Log
 
   // Admins who turned on two-step sign-in must enter their authenticator code next.
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  const next = safeNextPath(formData.get("next"));
+  let next = safeNextPath(formData.get("next"));
+  // No page was asked for: open the start page the person chose in My settings (validated against their role).
+  if (!next && userId) {
+    const prefs = parsePrefs((await cookies()).get(PREFS_COOKIE)?.value, userId);
+    if (prefs.landing !== "start") {
+      const { data: who } = await supabase.from("rms_profiles").select("role, office_id, is_auditor").eq("id", userId).maybeSingle();
+      if (who) next = landingPath(prefs.landing, who as Who);
+    }
+  }
   if (aal && aal.nextLevel === "aal2" && aal.currentLevel !== "aal2") redirect(next ? `/mfa?next=${encodeURIComponent(next)}` : "/mfa");
   redirect(next ?? "/");
 }

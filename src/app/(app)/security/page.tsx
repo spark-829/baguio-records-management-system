@@ -1,16 +1,18 @@
+import Link from "next/link";
 import { getT, pageTitle } from "@/lib/i18n/server";
 import { Rich } from "@/components/rich";
 import { getProfile, getSettings } from "@/lib/session";
 import { MfaSetup } from "./mfa-setup";
 
-export const generateMetadata = pageTitle("My account");
+export const generateMetadata = pageTitle("Two-step sign-in");
 
 export default async function SecurityPage() {
   const { t } = await getT();
   const [me, settings] = await Promise.all([getProfile(), getSettings()]);
   return (
     <div className="max-w-2xl space-y-4">
-      <h1 className="text-2xl font-bold">{t("My account")}</h1>
+      <Link prefetch={false} href="/account/security" className="inline-flex min-h-11 items-center">{t("Back to Password and security")}</Link>
+      <h1 className="text-2xl font-bold">{t("Two-step sign-in")}</h1>
       <p className="text-slate-700">
         <Rich text={t("Signed in as **{name}**. Nothing on this page is required unless your administrator asks you to.", { name: me.full_name })} />
       </p>

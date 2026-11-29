@@ -18,6 +18,8 @@ import { maskedSubject, parseCityRows } from "@/lib/oversight";
 import { activeView, savedViews, viewHref } from "@/lib/records-desk";
 import { ScopeLinks } from "../city-overview";
 import { ListAnnouncer } from "./list-announcer";
+import { getPrefs } from "@/lib/prefs-server";
+import { dateOpts } from "@/lib/account-prefs";
 
 export const generateMetadata = pageTitle("Records");
 
@@ -26,15 +28,17 @@ export default async function RecordsPage({ searchParams }: { searchParams: Prom
   const sp = await searchParams;
   const who = await getProfile();
   const oversight = isOversight({ role: who.role, officeCode: who.office?.code, features: who.office?.features });
-  if (oversight && sp.scope === "city") return <CityRecords sp={sp} />;
+  if (oversight && sp.scope === "city") return <CityRecords sp={sp} df={dateOpts(await getPrefs(who.id))} />;
   const f = filtersFromParams(sp);
   // "Open only" comes from the dashboard boxes: hide finished records
-  const n = listSize(sp.n, 50, 500);
+  const prefs = await getPrefs(who.id);
+  const df = dateOpts(prefs);
+  const n = sp.n !== undefined ? listSize(sp.n, 50, 500) : prefs.rows;
   const onlyOpen = Boolean(f.open);
   const supabase = await createClient();
   const [me, page, offices, types] = await Promise.all([
     getProfile(),
-    searchRecordsPage(supabase, f, n),
+    searchRecordsPage(supabase, f, n, false, prefs.sort),
     supabase.from("rms_offices").select("code, name").eq("is_active", true).order("code"),
     supabase.from("rms_document_types").select("name").eq("is_active", true).order("name"),
   ]);
@@ -224,7 +228,7 @@ export default async function RecordsPage({ searchParams }: { searchParams: Prom
                 {isOverdue(r.due_date, r.status) && <OverdueBadge />}
               </span>
               <span className="mt-2 block text-sm text-slate-700">
-                {t("Now with {office} · logged {date}", { office: officeNames.get(r.current_office) ?? r.current_office, date: fmtDate(r.created_at, lang) })}
+                {t("Now with {office} · logged {date}", { office: officeNames.get(r.current_office) ?? r.current_office, date: fmtDate(r.created_at, lang, df) })}
               </span>
             </Link>
           </li>
@@ -262,7 +266,7 @@ export default async function RecordsPage({ searchParams }: { searchParams: Prom
                 <td className="hidden px-4 py-2 text-slate-600 xl:table-cell">{r.document_type}</td>
                 <td className="px-4 py-2 text-slate-600">{r.direction === "incoming" ? partyLabel(r.sender_name, r.sender_org) : partyLabel(r.recipient_name, r.recipient_org)}</td>
                 <td className="px-4 py-2"><StatusBadge status={r.status} /><div className="mt-1 text-sm text-slate-600">{officeNames.get(r.current_office) ?? r.current_office}</div></td>
-                <td className="whitespace-nowrap px-4 py-2 text-slate-600">{fmtDate(r.created_at, lang)}</td>
+                <td className="whitespace-nowrap px-4 py-2 text-slate-600">{fmtDate(r.created_at, lang, df)}</td>
               </tr>
             ))}
             {rows.length === 0 && (
@@ -288,7 +292,7 @@ export default async function RecordsPage({ searchParams }: { searchParams: Prom
 }
 
 /** City-wide read-only list for the CMO and CAO heads. Confidential records show no subject and no link. */
-async function CityRecords({ sp }: { sp: Record<string, string | string[] | undefined> }) {
+async function CityRecords({ sp, df }: { sp: Record<string, string | string[] | undefined>; df: ReturnType<typeof dateOpts> }) {
   const { t, lang } = await getT();
   const one = (k: string) => { const v = sp[k]; return cleanParam(Array.isArray(v) ? v[0] : v)?.slice(0, 100) ?? ""; };
   const q = one("q");
@@ -337,7 +341,7 @@ async function CityRecords({ sp }: { sp: Record<string, string | string[] | unde
               )}
               <span className="text-sm text-slate-600">
                 <span className="font-mono">{r.tracking_no}</span> · {r.office} · {t(STATUS_LABEL[r.status] ?? r.status)}
-                {r.due_date ? ` · ${t("Due {date}", { date: fmtDate(r.due_date, lang) })}` : ""}
+                {r.due_date ? ` · ${t("Due {date}", { date: fmtDate(r.due_date, lang, df) })}` : ""}
               </span>
             </li>
           ))}

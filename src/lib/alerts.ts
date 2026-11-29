@@ -6,9 +6,10 @@ export type AlertRow = {
   due_date: string | null;
   to_receive: boolean;
   late: boolean;
+  due_soon: boolean;
 };
 
-export type Alerts = { count: number; to_receive: number; late: number; rows: AlertRow[] };
+export type Alerts = { count: number; to_receive: number; late: number; due_soon: number; rows: AlertRow[] };
 
 const num = (x: unknown) => Number(x) || 0;
 
@@ -19,6 +20,7 @@ export function parseAlerts(data: unknown): Alerts {
     count: num(d.count),
     to_receive: num(d.to_receive),
     late: num(d.late),
+    due_soon: num(d.due_soon),
     rows: rows
       .filter((r) => r && typeof r === "object")
       .map((r) => ({
@@ -29,6 +31,7 @@ export function parseAlerts(data: unknown): Alerts {
         due_date: typeof r.due_date === "string" ? r.due_date : null,
         to_receive: r.to_receive === true,
         late: r.late === true,
+        due_soon: r.due_soon === true,
       })),
   };
 }

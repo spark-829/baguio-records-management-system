@@ -14,6 +14,37 @@ function fmt(kind: "d" | "dt", locale: string) {
   return f;
 }
 
+export type DateFmt = "medium" | "dmy" | "iso";
+export type TimeFmt = "12" | "24";
+/** The person's date and time format from My settings (default: medium date, 12-hour time). */
+export type DateOpts = { date?: DateFmt; time?: TimeFmt };
+
+const PART = new Map<string, Intl.DateTimeFormat>();
+function part(key: string, locale: string, opts: Intl.DateTimeFormatOptions) {
+  const k = `${key}|${locale}`;
+  let f = PART.get(k);
+  if (!f) {
+    f = new Intl.DateTimeFormat(locale, { ...opts, timeZone: MANILA });
+    PART.set(k, f);
+  }
+  return f;
+}
+
+function datePart(d: Date, loc: string, style: DateFmt): string {
+  if (style === "iso") return DAY_FMT.format(d);
+  if (style === "dmy") {
+    const p = part("dmy", loc, { day: "numeric", month: "short", year: "numeric" }).formatToParts(d);
+    const get = (type: string) => p.find((x) => x.type === type)?.value ?? "";
+    return `${get("day")} ${get("month").replace(/\.$/, "")} ${get("year")}`;
+  }
+  return fmt("d", loc).format(d);
+}
+
+function timePart(d: Date, loc: string, style: TimeFmt): string {
+  if (style === "24") return part("t24", "en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d);
+  return part("t12", loc, { hour: "numeric", minute: "2-digit", hour12: true }).format(d);
+}
+
 export const STATUS_LABEL: Record<Status, string> = {
   registered: "Registered",
   forwarded: "Forwarded",
@@ -107,14 +138,27 @@ const plainSpaces = (s: string) => s.replace(/[\u202F\u00A0]/g, " ");
 /** Pass the page language ("en" | "fil") so Filipino shows Filipino month names; a locale such as "fil-PH" also works. Always Manila time. */
 const asLocale = (l: Lang | string) => (l === "en" || l === "fil" ? dateLocale(l) : l);
 
-export function fmtDate(value: string | null | undefined, locale: Lang | string = "en-PH") {
+export function fmtDate(value: string | null | undefined, locale: Lang | string = "en-PH", opts?: DateOpts) {
   if (!value) return "—";
-  return plainSpaces(fmt("d", asLocale(locale)).format(new Date(value)));
+  const loc = asLocale(locale);
+  const d = new Date(value);
+  if (!opts?.date || opts.date === "medium") return plainSpaces(fmt("d", loc).format(d));
+  return plainSpaces(datePart(d, loc, opts.date));
 }
 
-export function fmtDateTime(value: string | null | undefined, locale: Lang | string = "en-PH") {
+export function fmtDateTime(value: string | null | undefined, locale: Lang | string = "en-PH", opts?: DateOpts) {
   if (!value) return "—";
-  return plainSpaces(fmt("dt", asLocale(locale)).format(new Date(value)));
+  const loc = asLocale(locale);
+  const d = new Date(value);
+  const style = opts?.date ?? "medium";
+  const time = opts?.time ?? "12";
+  if (style === "medium" && time === "12") return plainSpaces(fmt("dt", loc).format(d));
+  return plainSpaces(datePart(d, loc, style) + (style === "iso" ? " " : ", ") + timePart(d, loc, time));
+}
+
+export function fmtTime(value: string | null | undefined, locale: Lang | string = "en-PH", opts?: DateOpts) {
+  if (!value) return "—";
+  return plainSpaces(timePart(new Date(value), asLocale(locale), opts?.time ?? "12"));
 }
 
 /** Name for "Good day, …": the first name of a person ("Ana Dizon (Engineering Head)" → "Ana", "Atty. Teresa Navarro" → "Teresa"),

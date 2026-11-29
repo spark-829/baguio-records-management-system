@@ -5,11 +5,15 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useExclusivePanel } from "@/components/use-exclusive-panel";
 import { useT } from "@/lib/i18n/client";
-import { LangToggle } from "@/components/lang-toggle";
-import { UserIcon } from "@/components/icons";
+import { DisplayControls } from "@/components/display-controls";
+import { LogOutIcon, UserIcon } from "@/components/icons";
+import { signOut } from "@/app/login/actions";
+import { OPEN_ASSISTANT_EVENT, type Contrast, type TextSize } from "@/lib/account-prefs";
 
-/** My account icon in the header. Opens a small card with the link to /security and the language switch. */
-export function AccountMenu() {
+const ROW = "flex min-h-12 w-full items-center px-4 text-left no-underline hover:bg-brand-50";
+
+/** My account icon in the header. Opens a card (a disclosure, not a menu): name and office, Language, Text size and High contrast, links to My settings, and Sign out. */
+export function AccountMenu({ name, detail, text, contrast, askAssistant }: { name: string; detail: string; text: TextSize; contrast: Contrast; askAssistant: boolean }) {
   const t = useT();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -42,6 +46,7 @@ export function AccountMenu() {
     <div ref={wrap} className="relative">
       <button
         ref={trigger}
+        id="account-trigger"
         type="button"
         aria-expanded={open}
         aria-controls="account-panel"
@@ -53,15 +58,39 @@ export function AccountMenu() {
         <span className="sr-only">{t("My account")}</span>
       </button>
       {open && (
-        <div id="account-panel" className="card absolute right-0 top-full z-50 mt-2 max-h-[calc(100dvh-6rem)] w-[min(20rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain text-left text-slate-900">
-          <Link prefetch={false} href="/security" className="block min-h-12 border-b border-slate-200 px-4 py-3 no-underline hover:bg-brand-50">
-            <span className="block text-base font-bold text-brand-800">{t("My account")}</span>
-            <span className="block text-sm text-slate-700">{t("Two-step sign-in")}</span>
-          </Link>
-          <div className="px-4 py-3">
-            <div className="mb-2 text-sm font-semibold text-slate-800">{t("Language")}</div>
-            <LangToggle />
+        <div id="account-panel" className="card absolute right-0 top-full z-50 mt-2 max-h-[calc(100dvh-6rem)] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain text-left text-slate-900">
+          <div className="border-b border-slate-200 px-4 py-3 [overflow-wrap:anywhere]">
+            <div className="font-bold text-brand-900">{name}</div>
+            {detail && <div className="text-sm text-slate-700">{detail}</div>}
           </div>
+          <div className="border-b border-slate-200 px-4 py-3">
+            <DisplayControls text={text} contrast={contrast} />
+          </div>
+          <ul className="border-b border-slate-200">
+            <li><Link prefetch={false} href="/account" className={ROW}>{t("My settings")}</Link></li>
+            <li><Link prefetch={false} href="/account/security" className={ROW}>{t("Password and security")}</Link></li>
+            <li><Link prefetch={false} href="/account/activity" className={ROW}>{t("My recent activity")}</Link></li>
+            {askAssistant && !pathname.startsWith("/assistant") && (
+              <li>
+                <button
+                  type="button"
+                  className={`${ROW} font-medium`}
+                  onClick={() => {
+                    setOpen(false);
+                    window.dispatchEvent(new Event(OPEN_ASSISTANT_EVENT));
+                  }}
+                >
+                  {t("Ask the assistant")}
+                </button>
+              </li>
+            )}
+          </ul>
+          <form action={signOut}>
+            <button className="flex min-h-12 w-full items-center gap-3 px-4 text-left font-medium hover:bg-brand-50">
+              <LogOutIcon className="h-5 w-5" />
+              {t("Sign out")}
+            </button>
+          </form>
         </div>
       )}
     </div>

@@ -34,7 +34,8 @@ MFA-pending users. All queries use `createClient()` from
 | `/admin/users`, `access`, `audit`, `bin`, `settings` | admin screens; `actions.ts` beside each. Users is a filtered list (`?q=&office=&role=&status=`, `?locked=1` still works) with `?edit=<id>` / `?add=1` opening the side panel (`lib/user-list.ts`) |
 | `/admin/offices`, `/admin/offices/[code]` | admin: which features each office sees (`office-features.ts`), `actions.ts` saves; `?scope=city` on `/`, `/reports`, `/records` and `/records/[id]` is the read-only city view for CMO and CAO heads (`city-overview.tsx`, `records/[id]/oversight-view.tsx`) |
 | `/admin/analytics` | admin flow analytics: `admin/analytics/page.tsx`, `charts.tsx` (server-only BarList, OpenLine, PairedColumns); one RPC `rms_admin_flow_analytics` |
-| `/security` | MFA setup; `/help` user help |
+| `/security` | "Two-step sign-in" (MFA setup); `/help` user help |
+| `/account` + `/account/{display,start,alerts,assistant,date-time,security,activity}` | My settings: `layout.tsx` + `account-nav.tsx` (side list), `section-top.tsx`, `save-button.tsx`, `actions.ts` (saves prefs cookie, `changePassword`, `signOutOthers`), `assistant/clear-chat.tsx`, `security/password-form.tsx`; menu card in `components/account-menu.tsx` |
 
 Outside `(app)`: `src/app/login` (demo accounts in a scroll box `all-accounts.tsx`, `try-as.tsx` one-click demo sign-in, `status-line.tsx` reads `/api/health`, help card, About the developer in `components/public-header.tsx`; `login/forgot` sends `rms_request_password_help`, listed on `/admin/users`; sign-in sets the `rms-signin-note` cookie shown once by `components/signin-note.tsx`, helpers in `lib/signin-extras.ts`), `terms` and `privacy` (static text in `lib/legal.ts`, page in `components/legal-page.tsx`), `mfa`, `track` (public tracking), `survey` (public Client Satisfaction Survey, server form, no client JS),
 `developer` (public CV page).
@@ -52,11 +53,13 @@ Outside `(app)`: `src/app/login` (demo accounts in a scroll box `all-accounts.ts
 | `doc-types.ts` | `matchDocType` (old type names such as "Request / Complaint" map to "Request"), `seriesLabel` (file plan code and series) |
 | `session.ts` | `getProfile`, `isCentral`, `getSettings` |
 | `role-scope.ts` | pure: `canAudit` (mirror of `rms_is_auditor`), `isAuditOnly` (auditor with no office: audit pages only), `auditorFlag`, `officeFromForm` |
-| `types.ts`, `labels.ts` | Role/Status/Profile types; labels, `STATUS_ORDER`, `maskName`, dates |
+| `types.ts`, `labels.ts` | Role/Status/Profile types; labels, `STATUS_ORDER`, `maskName`, dates (`fmtDate`, `fmtDateTime`, `fmtTime` take the person's date format) |
 | `workflow.ts` | actions, `allowedActions`, `nextStatus`, `isOverdue`, `isAlreadyReceived`, `primaryAction`, `actionButtons`, `BUTTON_LABEL`, `canAttach` (mirror of `rms_can_attach`; admins get no record actions) |
 | `security-hub.ts`, `flow-analytics.ts` | pure: admin Security overview parser, attention items, finding text; System analytics parser, ranking, ticks, open-pile line, top-N-plus-other, KPI comparison, text helpers |
 | `history.ts`, `audit-text.ts` | `newestFirst`, `collapseSteps`, `foldMiddle` (history order, citizen progress); `routeText` (audit routing rows), `adminMaskedText` (confidential details hidden from admins) |
-| `search.ts` | record search filters → `rms_search_records_v5` (v4 plus open-only, now-in-office and priority in the database) |
+| `search.ts` | record search filters → `rms_search_records_v6` (v5 plus `p_sort`; falls back to v5) |
+| `account-prefs.ts`, `account-activity.ts` | pure: My settings cookie (`rms-prefs`, display cookies), parsers, landing options, `passwordErrors`; "My recent activity" rows and sentences |
+| `prefs-server.ts`, `prefs-client.tsx` | `getDisplay`, `getPrefs`, `savePrefs` (server-only); `PrefsProvider`, `useDateOpts` (client) |
 | `boxes.ts`, `dispatch.ts` | pure: box codes, box form checks, history text; send methods, release and delivery form checks, `canRecordDelivery` (mirror of `rms_record_delivery`), logbook parser and CSV rows |
 | `transaction-type.ts` | G2C/G2G/G2B codes, labels, `isTxType`, `txLabel` (test `tests/transaction-type.test.ts`) |
 | `ai-gate.ts` | `runAi` (reserve budget, cache, demo fallback) |
@@ -96,7 +99,7 @@ Outside `(app)`: `src/app/login` (demo accounts in a scroll box `all-accounts.ts
 | `settings-diff.ts` | `changedSettings` (which admin settings actually changed) |
 | `user-list.ts`, `demo-accounts.ts` | admin user list filters and status; the sign-in page demo accounts by office (`?email=` prefill) |
 
-`src/components/`: account-menu (My account card with the language switch), alert-bell, badges, brand, icons (inline Lucide SVGs), nav-links (header links, Menu button and sheet, HeaderScrollState for the scroll shadow), stat-strip (summary numbers), reports-nav (links between report pages), tab-nav (one tab style), lang-toggle, idle-logout,
+`src/components/`: account-menu (My account card: Language, Text size, High contrast, My settings links, Sign out), segmented and display-controls (the switches), alert-bell, badges, brand, icons (inline Lucide SVGs), nav-links (header links, Menu button and sheet, HeaderScrollState for the scroll shadow), stat-strip (summary numbers), reports-nav (links between report pages), tab-nav (one tab style), lang-toggle, idle-logout,
 scan-qr-button, rich, due-calendar, barangay-map, use-upload-prep (compress + thumbnail hook), use-exclusive-panel (header panels close each other).
 
 ## Database: `supabase/`
@@ -114,7 +117,7 @@ Functions are redefined in later migrations. **Latest definition** lives in:
 | `20261120000100_rms_schema` | tables, RLS base, `rms_records_after_insert`, `rms_touch_updated_at` |
 | `20261120000200_rms_search_ai_admin` | `rms_search_records` (first version) |
 | `20261120000400_rms_security` | `rms_my_role`, `rms_my_office`, `rms_can_view`, soft delete/restore, login lockout, access log, `rms_person_access_report`, `rms_setting` |
-| `20261121000100_rms_pentest_fixes` | guard triggers (records guards moved on to 20261125000500; the attachments and routes guards moved on too), `rms_can_attach` (moved on to 20261124000300), `rms_log_event` |
+| `20261121000100_rms_pentest_fixes` | guard triggers (records guards moved on to 20261125000500; the attachments and routes guards moved on too), `rms_can_attach` (moved on to 20261124000300), `rms_log_event` (moved on to 20261129000100) |
 | `20261121000200_rms_public_tracking` | `rms_new_track_code` |
 | `20261122000200_rms_qa_wave2` | `rms_search_records`, `rms_public_track`, audit hash function, `rms_today`, `rms_record_bin_history` |
 | `20261122000300_rms_ai_budget_scan` | `rms_audit` (audit trigger), `rms_ai_cap`, `rms_ai_spend_summary`, `rms_ai_cache_get` |
@@ -147,6 +150,7 @@ Functions are redefined in later migrations. **Latest definition** lives in:
 | `20261126000400_rms_qa095_need_to_know` | applied 2026-11-26: public records only for involved offices (QA-095) |
 | `20261126000500_rms_signin_extras` | applied 2026-11-26: `rms_password_help` (admin-read, append-only, audit) + `rms_request_password_help` (anon, rate-limited) + `rms_password_help_done`; `rms_my_signin_info` (last sign-in, new IP, earlier browsers) |
 | `20261126000600_rms_admin_confidential_mask` | applied 2026-11-26: latest `rms_can_view` and `rms_records_select` (admin sees no confidential records), `rms_admin_bin` (Bin, confidential subjects hidden), `rms_record_id_by_tracking` (access history record filter), latest `rms_person_access_report` |
+| `20261129000100_rms_account_prefs` | applied 2026-11-29: `rms_my_alerts_v2` (bell with due-soon days), `rms_search_records_v6` (`p_sort`), `rms_my_activity` (own sign-ins and actions), latest `rms_log_event` (adds `password_changed`, `signout_others`), index on `rms_audit_log (actor_id, created_at desc)` |
 
 Seeds: `seed.sql` (offices, types, demo users), `seed_more.sql`,
 `seed_batch3.sql` (generated by `tools/gen_*.py`; large, grep only), `seed_departments.sql` (29 demo accounts and sample window records, batch `dept-2026-11`, run as owner after the migrations).
