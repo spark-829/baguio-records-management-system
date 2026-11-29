@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Sparkline } from "@/app/(app)/admin/analytics/charts";
 
-export type StatItem = { label: string; value: number | string; href?: string; alert?: boolean; hint?: string; spark?: number[]; trend?: { text: string; worse: boolean } };
+export type StatItem = { label: string; value: number | string; href?: string; alert?: boolean; hint?: string; hintAlert?: boolean; spark?: number[]; trend?: { text: string; worse: boolean } };
 
 /** One row of summary numbers: label above, big number below. A label is a link only when `href` is given. */
 export function StatStrip({ items, label }: { items: StatItem[]; label: string }) {
@@ -18,14 +18,14 @@ export function StatStrip({ items, label }: { items: StatItem[]; label: string }
             <span className="text-sm font-semibold text-brand-700 underline underline-offset-4">{s.label}</span>
             {value}
             {trend}
-            {s.hint && <span className="mt-1 block text-xs text-slate-600">{s.hint}</span>}
+            {s.hint && <span className={`mt-1 block text-xs ${s.hintAlert ? "font-semibold text-red-700" : "text-slate-600"}`}>{s.hint}</span>}
           </Link>
         ) : (
           <div key={s.label} className={`bg-white px-4 py-3 sm:px-5 sm:py-4 ${span}`}>
             <span className="block text-sm font-semibold text-slate-600">{s.label}</span>
             {value}
             {trend}
-            {s.hint && <span className="mt-1 block text-xs text-slate-600">{s.hint}</span>}
+            {s.hint && <span className={`mt-1 block text-xs ${s.hintAlert ? "font-semibold text-red-700" : "text-slate-600"}`}>{s.hint}</span>}
           </div>
         );
       })}

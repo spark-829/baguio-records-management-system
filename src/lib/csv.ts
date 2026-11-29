@@ -1,7 +1,7 @@
 /** One quoted CSV field. Prevents spreadsheet formula injection and escapes quotes. */
 export function csvCell(v: unknown): string {
   const s = v === null || v === undefined ? "" : String(v);
-  const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+  const safe = typeof v !== "number" && /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
   return `"${safe.replace(/"/g, '""')}"`;
 }
 

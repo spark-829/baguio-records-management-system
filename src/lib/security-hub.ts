@@ -222,3 +222,10 @@ export function healthRows(s: SecuritySummary, now: Date, fmt: (iso: string) => 
   };
   return [audit, mfa, locked];
 }
+
+export function healthSummary(rows: HealthRow[]): { tone: HealthTone; key: string; vars: Record<string, number> } {
+  const bad = rows.filter((r) => r.tone !== "ok");
+  if (!bad.length) return { tone: "ok", key: "All {n} checks are working.", vars: { n: rows.length } };
+  const tone: HealthTone = bad.some((r) => r.tone === "act") ? "act" : bad.some((r) => r.tone === "check") ? "check" : "unknown";
+  return { tone, key: "{n} of {m} checks need a look.", vars: { n: bad.length, m: rows.length } };
+}
