@@ -1,4 +1,4 @@
-import { getT } from "@/lib/i18n/server";
+import { getT, pageTitle } from "@/lib/i18n/server";
 import Link from "next/link";
 import { getProfile, isAuditOnly, isCentral } from "@/lib/session";
 import { redirect } from "next/navigation";
@@ -11,7 +11,7 @@ import { sortNeedsAction } from "@/lib/needs-action";
 import { getPrefs } from "@/lib/prefs-server";
 import { dateOpts } from "@/lib/account-prefs";
 import { DueCalendar } from "@/components/due-calendar";
-import { SecurityHub } from "./security-hub";
+import { AdminDashboard } from "./security-hub";
 import { CityOverview, ScopeLinks } from "./city-overview";
 import { isOversight, startScreen } from "@/lib/office-features";
 import { ScanQrButton } from "@/components/scan-qr-button";
@@ -35,16 +35,13 @@ type Row = {
   current_office: { code: string; name: string } | null;
 };
 
-export async function generateMetadata() {
-  const me = await getProfile();
-  return { title: me.role === "admin" ? "Security overview" : "Dashboard" };
-}
+export const generateMetadata = pageTitle("Dashboard");
 
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ scope?: string; cal?: string }> }) {
   const { t, lang } = await getT();
   const me = await getProfile();
   const sp = await searchParams;
-  if (me.role === "admin") return <SecurityHub me={me} />;
+  if (me.role === "admin") return <AdminDashboard me={me} />;
   if (isAuditOnly(me)) redirect("/admin/audit");
   const prefs = await getPrefs(me.id);
   const df = dateOpts(prefs);

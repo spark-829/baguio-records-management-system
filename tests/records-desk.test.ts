@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  activeView, countText, dueAgenda, headHint, lateByOffice, lateHere, needsDecision, windowQueue, loggedOn, nextStepHint, notInBox, oldestGroup, readyToSend, savedViews, viewHref,
+  activeView, adminRecordTabs, countText, dueAgenda, headHint, lateByOffice, lateHere, needsDecision, windowQueue, loggedOn, nextStepHint, notInBox, oldestGroup, readyToSend, savedViews, viewHref,
   type DeskRow,
 } from "../src/lib/records-desk";
 
@@ -127,5 +127,19 @@ describe("window clerk and office head lists", () => {
       { ...base, status: "completed", due_date: "2026-11-01", created_at: "" },
     ];
     expect(lateHere(rows, today).map((r) => r.due_date)).toEqual(["2026-11-10", "2026-11-20"]);
+  });
+});
+
+describe("adminRecordTabs", () => {
+  it("lists All, Late and Bin, with only the current one marked", () => {
+    const tabs = adminRecordTabs({}, "bin");
+    expect(tabs.map((t) => t.key)).toEqual(["all", "late", "bin"]);
+    expect(tabs.filter((t) => t.current).map((t) => t.key)).toEqual(["bin"]);
+    expect(tabs[2].href).toBe("/admin/bin");
+  });
+  it("keeps the search text in the view links", () => {
+    const late = adminRecordTabs({ q: "deed" }, "late").find((t) => t.key === "late")!;
+    expect(late.current).toBe(true);
+    expect(late.href).toBe("/records?q=deed&overdue=1&open=1");
   });
 });

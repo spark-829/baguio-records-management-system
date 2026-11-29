@@ -1,3 +1,4 @@
+import { PeopleTabs } from "@/components/section-tabs";
 import Form from "next/form";
 import { getT, pageTitle } from "@/lib/i18n/server";
 import Link from "next/link";
@@ -52,6 +53,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="space-y-4">
+      <PeopleTabs current="users" t={t} />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">{t("User accounts")}</h1>

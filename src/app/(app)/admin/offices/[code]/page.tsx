@@ -1,3 +1,4 @@
+import { PeopleTabs } from "@/components/section-tabs";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getT } from "@/lib/i18n/server";
@@ -29,6 +30,7 @@ export default async function OfficeFeaturesPage({
   const keys = optionalFeaturesFor(code);
   return (
     <div className="max-w-2xl space-y-4">
+      <PeopleTabs current="offices" t={t} />
       <p><Link href="/admin/offices">{t("← Offices")}</Link></p>
       <h1 className="text-2xl font-bold">{t("Features for {office}", { office: data.name })}</h1>
       {sp.saved === "1" && (

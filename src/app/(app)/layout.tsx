@@ -9,7 +9,7 @@ import { HeaderScrollState, NavLinks } from "@/components/nav-links";
 import { BrandLockup, SiteFooter } from "@/components/brand";
 import { AccountMenu } from "@/components/account-menu";
 import { LogOutIcon } from "@/components/icons";
-import { inlineNav } from "@/lib/nav";
+import { ADMIN_NAV, inlineNav } from "@/lib/nav";
 import { getT } from "@/lib/i18n/server";
 import { AlertBell } from "@/components/alert-bell";
 import { assistantContext } from "@/lib/chat-prompts";
@@ -30,18 +30,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         { href: "/admin/access", label: t("Access history") },
       ]
     : me.role === "admin"
-    ? [
-        { href: "/", label: t("Security") },
-        { href: "/admin/users", label: t("Users") },
-        { href: "/admin/messages", label: t("Messages") },
-        { href: "/admin/offices", label: t("Offices") },
-        { href: "/admin/access", label: t("Access history") },
-        { href: "/admin/audit", label: t("Audit log") },
-        { href: "/admin/analytics", label: t("Analytics") },
-        { href: "/records", label: t("Records") },
-        { href: "/admin/bin", label: t("Bin") },
-        { href: "/admin/settings", label: t("Settings") },
-      ]
+    ? ADMIN_NAV.map((l) => ({ ...l, label: t(l.label) }))
     : [
         { href: "/", label: t("Dashboard") },
         { href: "/records", label: t("Records") },

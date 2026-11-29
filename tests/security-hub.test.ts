@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attentionItems, findingText, parseSecuritySummary } from "../src/lib/security-hub";
+import { HEALTH_BADGE, attentionItems, findingText, healthRows, parseSecuritySummary } from "../src/lib/security-hub";
 import type { SecuritySummary } from "../src/lib/security-hub";
 
 const NOW = new Date("2026-11-24T10:00:00Z");
@@ -78,7 +78,7 @@ describe("attentionItems", () => {
     s.counts.afterHoursConfidential = 4;
     expect(attentionItems(s, NOW)[0]).toMatchObject({ key: "{n} confidential records were opened outside office hours.", vars: { n: 4 } });
   });
-  it("puts Act items before Check items and caps at 6", () => {
+  it("puts Act items before Check items and caps at 7", () => {
     const s = clean();
     s.counts.afterHoursConfidential = 2;
     s.repeatedFailures = [1, 2, 3].map((i) => ({ userId: `u${i}`, email: `e${i}`, n: 9 }));
@@ -86,8 +86,8 @@ describe("attentionItems", () => {
     s.lockedNow = 2;
     s.admins = { total: 2, withMfa: 0 };
     const items = attentionItems(s, NOW);
-    expect(items).toHaveLength(6);
-    expect(items.map((i) => i.tone)).toEqual(["act", "act", "check", "check", "check", "check"]);
+    expect(items).toHaveLength(7);
+    expect(items.map((i) => i.tone)).toEqual(["act", "act", "check", "check", "check", "check", "check"]);
   });
   it("gives no audit row when audit is null", () => {
     const s = clean();
@@ -102,6 +102,28 @@ describe("attentionItems", () => {
     expect(old[0]).toMatchObject({ key: "The audit log was last checked {date}.", vars: { date: "DATE" }, href: "/admin/audit" });
     expect(attentionItems(clean(), NOW)).toEqual([]);
   });
+  it("says how many audit entries are pending, plural and singular", () => {
+    const s = clean();
+    s.audit = { ...s.audit!, pending: 3 };
+    expect(attentionItems(s, NOW)[0]).toMatchObject({ key: "{n} new audit log entries have not been checked yet.", vars: { n: 3 }, href: "/admin/audit" });
+    s.audit = { ...s.audit!, pending: 1 };
+    expect(attentionItems(s, NOW)[0].key).toBe("1 new audit log entry has not been checked yet.");
+  });
+  it("gives one audit row using the pending text when pending and the check is 25h old", () => {
+    const s = clean();
+    s.audit = { ...s.audit!, pending: 2, checkedAt: new Date(NOW.getTime() - 25 * 3600_000).toISOString() };
+    const items = attentionItems(s, NOW);
+    expect(items).toHaveLength(1);
+    expect(items[0].key).toBe("{n} new audit log entries have not been checked yet.");
+  });
+  it("adds a password-help item only when requests are open", () => {
+    expect(attentionItems(clean(), NOW, undefined, { passwordHelpOpen: 2 })[0]).toMatchObject({
+      tone: "check", key: "{n} people asked for password help.", vars: { n: 2 }, href: "/admin/users#pw-help-h", linkKey: "Open requests",
+    });
+    expect(attentionItems(clean(), NOW, undefined, { passwordHelpOpen: 1 })[0].key).toBe("1 person asked for password help.");
+    expect(attentionItems(clean(), NOW, undefined, { passwordHelpOpen: 0 })).toEqual([]);
+    expect(attentionItems(clean(), NOW, undefined, {})).toEqual([]);
+  });
   it("says so when the audit log was never checked", () => {
     const s = clean();
     s.audit = { ...s.audit!, checkedAt: null };
@@ -114,5 +136,42 @@ describe("findingText", () => {
     expect(findingText(0).key).toBe("Nothing needs you right now.");
     expect(findingText(1).key).toBe("1 thing needs you today.");
     expect(findingText(3)).toEqual({ key: "{n} things need you today.", vars: { n: 3 } });
+  });
+});
+
+describe("healthRows", () => {
+  it("is all OK on a clean summary", () => {
+    const rows = healthRows(clean(), NOW, () => "T");
+    expect(rows.map((r) => r.tone)).toEqual(["ok", "ok", "ok"]);
+    expect(rows[0]).toMatchObject({ key: "All {total} entries checked {time}.", vars: { total: 100, time: "T" } });
+    expect(HEALTH_BADGE.act.word).toBe("Act now");
+  });
+  it("is unknown when the audit check could not run", () => {
+    const s = clean();
+    s.audit = null;
+    expect(healthRows(s, NOW)[0].tone).toBe("unknown");
+  });
+  it("asks for a check when entries are pending or the check is old", () => {
+    const s = clean();
+    s.audit = { ...s.audit!, pending: 2 };
+    expect(healthRows(s, NOW)[0]).toMatchObject({ tone: "check", key: "{n} new entries not checked yet.", vars: { n: 2 } });
+    s.audit = { ...s.audit!, pending: 1 };
+    expect(healthRows(s, NOW)[0].key).toBe("1 new entry not checked yet.");
+    s.audit = { ...s.audit!, pending: 0, checkedAt: new Date(NOW.getTime() - 25 * 3600_000).toISOString() };
+    expect(healthRows(s, NOW, () => "D")[0]).toMatchObject({ tone: "check", key: "Last checked {date}.", vars: { date: "D" } });
+    s.audit = { ...s.audit!, checkedAt: null };
+    expect(healthRows(s, NOW)[0].key).toBe("The audit log has not been checked yet.");
+  });
+  it("flags administrators without the second step", () => {
+    const s = clean();
+    s.admins = { total: 2, withMfa: 1 };
+    expect(healthRows(s, NOW)[1]).toMatchObject({ tone: "act", key: "{a} of {b} administrators use it.", vars: { a: 1, b: 2 } });
+  });
+  it("flags locked accounts, singular and plural", () => {
+    const s = clean();
+    s.lockedNow = 1;
+    expect(healthRows(s, NOW)[2]).toMatchObject({ tone: "act", key: "1 account is locked now." });
+    s.lockedNow = 3;
+    expect(healthRows(s, NOW)[2]).toMatchObject({ tone: "act", key: "{n} accounts are locked now.", vars: { n: 3 } });
   });
 });

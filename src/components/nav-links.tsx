@@ -4,11 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
-import { isActive } from "@/lib/nav";
+import { isActive, type NavLink } from "@/lib/nav";
 import { CloseIcon, MenuIcon } from "@/components/icons";
 import { useExclusivePanel } from "@/components/use-exclusive-panel";
-
-type NavLink = { href: string; label: string };
 
 type Props = { links: NavLink[]; inline: boolean; signOutSlot?: React.ReactNode };
 
@@ -30,7 +28,7 @@ function InlineLinks({ links, inline }: Props) {
   return (
     <nav aria-label={t("Main menu")} className="shell-nav-inline hidden items-center gap-6 xl:flex">
       {links.map((l) => {
-        const active = isActive(path, l.href);
+        const active = isActive(path, l.href, l.match);
         return (
           <Link
             prefetch={false}
@@ -115,7 +113,7 @@ function MenuSheet({ links, inline, signOutSlot }: Props) {
         >
           <nav aria-label={t("Main menu")} className="mx-auto flex max-w-7xl flex-col px-4 py-3">
             {links.map((l) => {
-              const active = isActive(path, l.href);
+              const active = isActive(path, l.href, l.match);
               return (
                 <Link
                   prefetch={false}

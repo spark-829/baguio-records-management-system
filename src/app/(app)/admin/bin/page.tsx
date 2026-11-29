@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { getProfile } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { fmtDateTime } from "@/lib/labels";
+import { TabNav } from "@/components/tab-nav";
+import { adminRecordTabs } from "@/lib/records-desk";
 import { restoreRecord } from "../../records/[id]/actions";
 
 // Confidential records come back with no subject: administrators can restore them but not read them (rms_admin_bin).
@@ -27,6 +29,7 @@ export default async function BinPage({ searchParams }: { searchParams: Promise<
           {t("Deleted records are hidden from everyone else but never erased. Restoring puts a record back exactly as it was. Both are logged.")}
         </p>
       </div>
+      <TabNav label={t("Saved views")} items={adminRecordTabs({}, "bin").map((x) => ({ ...x, label: t(x.label) }))} />
       {deleted && <p role="status" className="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-emerald-900">{deleted === "1" ? t("Record moved to the bin.") : t("{no} was moved to the bin. You can restore it below.", { no: deleted.slice(0, 20) })}</p>}
       <section className="card overflow-x-auto">
         <table className="w-full text-sm">

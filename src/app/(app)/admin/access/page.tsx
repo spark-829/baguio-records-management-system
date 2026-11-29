@@ -1,3 +1,4 @@
+import { LogsTabs } from "@/components/section-tabs";
 import Form from "next/form";
 import { getT, pageTitle } from "@/lib/i18n/server";
 import Link from "next/link";
@@ -58,6 +59,7 @@ export default async function AccessHistoryPage({ searchParams }: { searchParams
 
   return (
     <div className="space-y-6">
+      <LogsTabs current="access" t={t} />
       <div>
         <h1 className="text-2xl font-bold">{t("Access history")}</h1>
         <p className="text-sm text-slate-600">{t("Sign-ins, failed attempts, records opened and files downloaded, with IP address. Entries cannot be edited or deleted.")}</p>
@@ -86,7 +88,7 @@ export default async function AccessHistoryPage({ searchParams }: { searchParams
         {(sp.user || sp.record || sp.event) && <Link href="/admin/access" className="inline-flex min-h-11 items-center font-semibold text-brand-700 underline">{t("Clear")}</Link>}
       </Form>
 
-      <section className="card overflow-x-auto">
+      <section tabIndex={0} role="region" aria-label={t("Access history")} className="card overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-slate-50 text-left text-sm font-semibold text-slate-600">
             <tr><th className="px-3 py-2">{t("When")}</th><th className="px-3 py-2">{t("Who")}</th><th className="px-3 py-2">{t("Event")}</th><th className="px-3 py-2">{t("Record / file")}</th><th className="px-3 py-2">{t("IP address")}</th></tr>

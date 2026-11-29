@@ -134,7 +134,7 @@ export const FAQ: FaqItem[] = [
   {
     id: "inbox", group: "work", signedInOnly: true, roles: ["admin"],
     q: "Where do messages to the administrator go?",
-    a: "To Messages in the menu. Answer the person through their office or the contact they gave, then press Mark handled.",
+    a: "To People, then Messages. Answer the person through their office or the contact they gave, then press Mark handled.",
     link: { href: "/admin/messages", label: "Messages" },
   },
 ];

@@ -19,7 +19,7 @@ MFA-pending users. All queries use `createClient()` from
 
 | Route | Files |
 | --- | --- |
-| `/` dashboard | `page.tsx` (+ `components/due-calendar.tsx`); admins get the Security overview, `security-hub.tsx`; start screen by role from `startScreen()`: records desk, office window, office head, plain (`?cal=month` shows the calendar) |
+| `/` dashboard | `page.tsx` (+ `components/due-calendar.tsx`); admins get the Dashboard (Overview tab), `security-hub.tsx` (`AdminDashboard`, 2 RPCs: `rms_admin_security_summary`, `rms_admin_dashboard_daily`); start screen by role from `startScreen()`: records desk, office window, office head, plain (`?cal=month` shows the calendar) |
 | `/records` list, search | `records/page.tsx`, `records/ai-search-box.tsx`, `records/list-announcer.tsx` (screen reader line after the list changes); saved-view tabs for everyone (records desk adds Ready to send out and Sent out) |
 | `/records/new` register | `records/new/{page,register-form,actions}.tsx` (scan to prefill; `?reply_to=IN-...` starts a reply) |
 | `/records/[id]` detail | `records/[id]/page.tsx`, `forms.tsx` (Actions panel with named buttons, attach, `NoteForm`), `actions.ts`, `summary-box.tsx`; one layout for every role |
@@ -31,12 +31,12 @@ MFA-pending users. All queries use `createClient()` from
 | `/reports/person-access` | Data Privacy Officer (City Legal head; admins and auditors too): who viewed a person's records, `components/person-access-report.tsx` (also on `/admin/access`) |
 | `/reports/released` | released documents logbook (records desk, office heads), CSV via `api/reports/csv?report=released` |
 | `/records/new` catalog, `/records/[id]` steps | `records/new/service-picker.tsx` (Charter services), `records/[id]/charter-steps.tsx` + `charter-step-button.tsx` (mark step done, undo); `reports/satisfaction/{page,actions}.ts` (HRMO consolidation, send summary to HRMO) |
-| `/admin/analytics/map` | barangay map, administrator only, tab of System analytics (`components/barangay-map.tsx`, `lib/baguio-map.ts`); old `/map` redirects |
+| `/admin/analytics/map` | barangay map, administrator only, tab of the Dashboard (`components/barangay-map.tsx`, `lib/baguio-map.ts`); old `/map` redirects |
 | `/calendar` | due dates month calendar (`components/due-calendar.tsx`); nav link only for roles in `hasCalendar()` (`lib/role-scope.ts`) |
 | `/admin/messages` | admin inbox of messages from the contact form (`rms_admin_messages`); `actions.ts` marks one handled |
 | `/admin/users`, `access`, `audit`, `bin`, `settings` | admin screens; `actions.ts` beside each. Users is a filtered list (`?q=&office=&role=&status=`, `?locked=1` still works) with `?edit=<id>` / `?add=1` opening the side panel (`lib/user-list.ts`) |
 | `/admin/offices`, `/admin/offices/[code]` | admin: which features each office sees (`office-features.ts`), `actions.ts` saves; `?scope=city` on `/`, `/reports`, `/records` and `/records/[id]` is the read-only city view for CMO and CAO heads (`city-overview.tsx`, `records/[id]/oversight-view.tsx`) |
-| `/admin/analytics` | admin flow analytics: `admin/analytics/page.tsx`, `charts.tsx` (server-only BarList, OpenLine, PairedColumns); one RPC `rms_admin_flow_analytics` |
+| `/admin/analytics` | admin flow analytics ("Record flow", tab of the Dashboard): `admin/analytics/page.tsx`, `charts.tsx` (server-only BarList, OpenLine, PairedColumns, Sparkline, DayColumns); one RPC `rms_admin_flow_analytics` |
 | `/security` | "Two-step sign-in" (MFA setup); `/help` user help |
 | `/account` + `/account/{display,start,alerts,assistant,date-time,security,activity}` | My settings: `layout.tsx` + `account-nav.tsx` (side list), `section-top.tsx`, `save-button.tsx`, `actions.ts` (saves prefs cookie, `changePassword`, `signOutOthers`), `assistant/clear-chat.tsx`, `security/password-form.tsx`; menu card in `components/account-menu.tsx` |
 
@@ -59,7 +59,7 @@ Outside `(app)`: `src/app/login` (demo accounts in a scroll box `all-accounts.ts
 | `access-events.ts` | access log event labels |
 | `types.ts`, `labels.ts` | Role/Status/Profile types; labels, `STATUS_ORDER`, `maskName`, dates (`fmtDate`, `fmtDateTime`, `fmtTime` take the person's date format) |
 | `workflow.ts` | actions, `allowedActions`, `nextStatus`, `isOverdue`, `isAlreadyReceived`, `primaryAction`, `actionButtons`, `BUTTON_LABEL`, `canAttach` (mirror of `rms_can_attach`; admins get no record actions) |
-| `security-hub.ts`, `flow-analytics.ts` | pure: admin Security overview parser, attention items, finding text; System analytics parser, ranking, ticks, open-pile line, top-N-plus-other, KPI comparison, text helpers |
+| `security-hub.ts`, `admin-dashboard.ts`, `flow-analytics.ts` | pure: admin Dashboard parser, attention items, health rows, finding text; `admin-dashboard.ts` (daily RPC parser, 4-week windows, open-line walk-back, week buckets, trend text); Record flow parser, ranking, ticks, open-pile line, top-N-plus-other, KPI comparison, text helpers |
 | `history.ts`, `audit-text.ts` | `newestFirst`, `collapseSteps`, `foldMiddle` (history order, citizen progress); `routeText` (audit routing rows), `adminMaskedText` (confidential details hidden from admins) |
 | `search.ts` | record search filters → `rms_search_records_v6` (v5 plus `p_sort`; falls back to v5) |
 | `account-prefs.ts`, `account-activity.ts` | pure: My settings cookie (`rms-prefs`, display cookies), parsers, landing options, `passwordErrors`; "My recent activity" rows and sentences |
@@ -73,7 +73,7 @@ Outside `(app)`: `src/app/login` (demo accounts in a scroll box `all-accounts.ts
 | `chat-prompts.ts` | assistant greeting, scope line and role-based starter questions |
 | `chat-store.ts` | assistant chat kept in sessionStorage per user, wiped at /login |
 | `nav-progress.ts` | which link clicks and GET form submits start a page change (top progress bar in `components/nav-progress.tsx`, mounted in the root layout) |
-| `nav.ts` | `isActive` (current main link), `inlineNav` (links go inline in the header only when there are at most 6; else in the Menu sheet) |
+| `nav.ts` | `isActive` (current main link, optional `match` prefixes), `ADMIN_NAV` (the 5 admin header links), `inlineNav` (links go inline in the header only when there are at most 6; else in the Menu sheet) |
 | `api.ts` | `apiContext`, `aiError` for routes |
 | `i18n/` | `core.ts` (`makeT`), `server.ts` (`getT`), `client.tsx` (`useT`), `fil.ts` (dictionary, grep only) |
 | `qr.ts`, `watermark.ts`, `shrink-image.ts`, `image-size.ts` | QR, PDF stamp, image helpers |
@@ -98,14 +98,14 @@ Outside `(app)`: `src/app/login` (demo accounts in a scroll box `all-accounts.ts
 | `list-size.ts`, `map-tally.ts` | `listSize` (the `?n=` list size, steps of the default, capped); `tallyBarangays` (per-barangay counts for the map) |
 | `back-link.ts` | `listQuery`, `recordsBackHref` (record page "Back to search results" keeps the list filters; always a /records path) |
 | `office-features.ts` | pure: feature keys, labels, RECOMMENDED per office (mirror of migration 0200), `hasFeature`, `canWindowIntake`, `isOversight`, `isRecordsDesk`, `startScreen`, `isHrmoCss`, `parseFeatureForm` |
-| `records-desk.ts` | pure: start screen buckets (desk: late by office, due today/this week, ready to send out, not in a box; window: `windowQueue`; head: `needsDecision`, `lateHere`, `headHint`), `countText`, saved views and tab matching |
+| `records-desk.ts` | pure: start screen buckets (desk: late by office, due today/this week, ready to send out, not in a box; window: `windowQueue`; head: `needsDecision`, `lateHere`, `headHint`), `countText`, saved views and tab matching, `adminRecordTabs` (admin Records row: All, Late, Bin) |
 | `charter.ts`, `reference-no.ts` | pure: Charter service helpers (`splitCatalog`, `topServices`, `prefillFromService`, `stepsView`, `canMarkStep`, `canUndoStep`); `cleanRefNo` |
 | `register-desk.ts` | pure: records desk register form (`routeFile`, `filingSummary`, `errorItems`, `serverErrorField`) |
 | `oversight.ts` | pure: parsers for the city-view RPCs, `maskedSubject` |
 | `settings-diff.ts` | `changedSettings` (which admin settings actually changed) |
 | `user-list.ts`, `demo-accounts.ts` | admin user list filters and status; the sign-in page demo accounts by office (`?email=` prefill) |
 
-`src/components/`: account-menu (My account card: Language, Text size, High contrast, My settings links, Sign out), segmented and display-controls (the switches), alert-bell, badges, brand, icons (inline Lucide SVGs), nav-links (header links, Menu button and sheet, HeaderScrollState for the scroll shadow), stat-strip (summary numbers), reports-nav (links between report pages), tab-nav (one tab style), lang-toggle, idle-logout,
+`src/components/`: account-menu (My account card: Language, Text size, High contrast, My settings links, Sign out), segmented and display-controls (the switches), alert-bell, badges, brand, icons (inline Lucide SVGs), nav-links (header links, Menu button and sheet, HeaderScrollState for the scroll shadow), section-tabs (Dashboard, People and Logs tab rows), stat-strip (summary numbers, optional sparkline and trend), reports-nav (links between report pages), tab-nav (one tab style), lang-toggle, idle-logout,
 scan-qr-button, rich, due-calendar, barangay-map, use-upload-prep (compress + thumbnail hook), use-exclusive-panel (header panels close each other).
 
 ## Database: `supabase/`
@@ -159,6 +159,7 @@ Functions are redefined in later migrations. **Latest definition** lives in:
 | `20261129000100_rms_dpo_person_report` | `rms_is_dpo`, latest `rms_person_access_report` (DPO may run it, sees confidential subjects) |
 | `20261129000200_rms_audit_masked` | `rms_audit_touches_confidential`, latest `rms_audit_select` (admin cannot read audit entries of confidential records), `rms_audit_entries` (Audit log page; masked for admin) |
 | `20261129000300_rms_account_prefs` | applied 2026-11-29: `rms_my_alerts_v2` (bell with due-soon days), `rms_search_records_v6` (`p_sort`), `rms_my_activity` (own sign-ins and actions), latest `rms_log_event` (adds `password_changed`, `signout_others`), index on `rms_audit_log (actor_id, created_at desc)` |
+| `20261129000500_rms_admin_dashboard_daily` | `rms_admin_dashboard_daily` (admin Dashboard daily counts, security definer, counts only) |
 | `20261129000400_rms_admin_messages` | applied 2026-11-30: `rms_admin_messages` (admin-read, guard + audit triggers), `rms_send_admin_message` (anyone, validated, rate-limited), `rms_admin_message_done` |
 
 Seeds: `seed.sql` (offices, types, demo users), `seed_more.sql`,
