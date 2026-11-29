@@ -1646,7 +1646,7 @@ export const FIL: Record<string, string> = {
   "What the system records about your use": "Ano ang itinatala ng sistema tungkol sa iyong paggamit",
   "Every sign-in, failed sign-in, sign-out, record you open and file you download is logged with your name, date, time and IP address.": "Itinatala ang bawat pag-sign in, maling pag-sign in, pag-sign out, record na binuksan mo at file na na-download mo, kasama ang iyong pangalan, petsa, oras at IP address.",
   "Every change to a record or a setting goes into an audit trail. Each entry is chained to the one before it, so a changed or deleted entry can be detected, and entries cannot be edited or deleted.": "Bawat pagbabago sa record o setting ay napupunta sa audit trail. Nakakabit ang bawat tala sa nauna rito, kaya nakikita kapag may binago o binurang tala, at hindi mababago o mabubura ang mga tala.",
-  "Administrators and auditors can read these logs.": "Nababasa ng mga administrador at auditor ang mga talang ito.",
+  "Administrators and auditors can read these logs. The Data Privacy Officer can see who opened the records about a person who asks.": "Nababasa ng mga administrador at auditor ang mga talang ito. Makikita ng Data Privacy Officer kung sino ang nagbukas ng mga record tungkol sa taong humiling.",
   "Sign-in safety": "Kaligtasan sa pag-sign in",
   "After {tries} wrong passwords, the account locks for {lockMinutes} minutes. An administrator can unlock it sooner.": "Pagkatapos ng {tries} maling password, naka-lock ang account nang {lockMinutes} minuto. Mabubuksan ito ng administrador nang mas maaga.",
   "If the computer is not used for {idleMinutes} minutes, the system signs you out by itself and warns you a minute before. A sign-in lasts at most {maxHours} hours.": "Kapag hindi ginamit ang computer nang {idleMinutes} minuto, kusang isa-sign out ka ng sistema at may babala isang minuto bago nito. Tumatagal nang hanggang {maxHours} oras lamang ang isang pag-sign in.",
@@ -1752,4 +1752,6 @@ export const FIL: Record<string, string> = {
   "Confidential record": "Kumpidensyal na record",
   "Auditor: audit log and access history only": "Auditor: audit log at kasaysayan ng pag-access lamang",
   "Auditor (independent, read-only)": "Auditor (independiyente, basa lamang)",
+  "Who viewed a person's records": "Sino ang tumingin sa mga record ng isang tao",
+  "For Data Privacy Act requests. Type the name of the person who asked. The list shows every time a record naming them as sender or recipient was opened or downloaded, and by whom.": "Para sa mga kahilingan sa ilalim ng Data Privacy Act. I-type ang pangalan ng taong humiling. Ipinapakita ng listahan ang bawat pagbukas o pag-download ng record na nagbabanggit sa kanila bilang nagpadala o tatanggap, at kung sino ang gumawa nito.",
 };

@@ -2,6 +2,7 @@ import { TabNav } from "@/components/tab-nav";
 import { getT } from "@/lib/i18n/server";
 import { isCentral, type getProfile } from "@/lib/session";
 import { hasFeature } from "@/lib/office-features";
+import { isDpo } from "@/lib/role-scope";
 
 type Me = Awaited<ReturnType<typeof getProfile>>;
 
@@ -16,6 +17,7 @@ export async function ReportsNav({ me, current }: { me: Me; current: string }) {
     { href: "/reports/retention", label: t("Retention schedule"), show: isCentral(me) },
     { href: "/reports/released", label: t("Released documents logbook"), show: (me.role === "records_officer" || me.role === "dept_head") && hasFeature(me, "logbook") },
     { href: "/reports/step-times", label: t("Standard time per step"), show: me.role === "records_officer" },
+    { href: "/reports/person-access", label: t("Who viewed a person's records"), show: isDpo(me) },
   ].filter((l) => l.show);
   return (
     <TabNav className="no-print" label={t("Reports")} items={links.map((l) => ({ href: l.href, label: l.label, current: l.href === current }))} />
