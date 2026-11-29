@@ -278,6 +278,56 @@ main table tbody tr:hover {
   html[data-assistant="open"] .shell-sheet { display: block; }
 }
 
+/* Large text (My settings > Display): every rem grows; the header folds its links into Menu below 1536px. */
+html[data-text="large"] { font-size: 112.5%; }
+@media (min-width: 80rem) and (max-width: 95.99rem) {
+  html[data-text="large"] .shell-nav-inline { display: none; }
+  html[data-text="large"] .shell-menu { display: inline-flex; }
+  html[data-text="large"] .shell-sheet { display: block; }
+}
+
+/* High contrast (My settings > Display), or the system setting "more contrast" unless the person turned it off. Tokens only. */
+html[data-contrast="high"] {
+  --color-page: #ffffff;
+  --color-ink: #1a1a1a;
+  --color-brand-600: #195849;
+  --color-brand-700: #195849;
+  --color-brand-800: #0f342c;
+  --color-slate-400: #1e3a5a;
+  --color-slate-500: #1e3a5a;
+  --color-slate-600: #1e3a5a;
+  --color-line: #7d8b99;
+  --color-slate-200: #7d8b99;
+  --color-slate-300: #7d8b99;
+  --color-input-border: #4d5966;
+}
+html[data-contrast="high"] main a:not([class*="btn"]) { text-decoration-line: underline; }
+html[data-contrast="high"] :focus-visible { outline: 4px solid #0f342c; }
+html[data-contrast="high"] .on-dark :focus-visible { outline-color: #addfd3; }
+html[data-contrast="high"] .badge { box-shadow: 0 0 0 2px currentColor; }
+html[data-contrast="high"] .shell-header { background-color: #0f342c; }
+@media (prefers-contrast: more) {
+  html:not([data-contrast="off"]) {
+    --color-page: #ffffff;
+    --color-ink: #1a1a1a;
+    --color-brand-600: #195849;
+    --color-brand-700: #195849;
+    --color-brand-800: #0f342c;
+    --color-slate-400: #1e3a5a;
+    --color-slate-500: #1e3a5a;
+    --color-slate-600: #1e3a5a;
+    --color-line: #7d8b99;
+    --color-slate-200: #7d8b99;
+    --color-slate-300: #7d8b99;
+    --color-input-border: #4d5966;
+  }
+  html:not([data-contrast="off"]) main a:not([class*="btn"]) { text-decoration-line: underline; }
+  html:not([data-contrast="off"]) :focus-visible { outline: 4px solid #0f342c; }
+  html:not([data-contrast="off"]) .on-dark :focus-visible { outline-color: #addfd3; }
+  html:not([data-contrast="off"]) .badge { box-shadow: 0 0 0 2px currentColor; }
+  html:not([data-contrast="off"]) .shell-header { background-color: #0f342c; }
+}
+
 /* Header links, copied in behaviour from baguio.gov.ph (.nav-link there): white text, and a 2px white underline that
    slides in from the left in 0.2s on hover or keyboard focus and stays under the current page. Transform only. */
 .city-link {

@@ -6,6 +6,14 @@ const row = (o: Partial<{ id: string; status: string; priority: string; due_date
   id: "x", status: "received", priority: "normal", due_date: null as string | null, created_at: "2026-11-01T00:00:00Z", ...o,
 });
 
+describe("needsActionTier with soonDays", () => {
+  it("narrows the due-soon tier", () => {
+    expect(needsActionTier(row({ due_date: "2026-11-27" }), today, 3)).toBe(1);
+    expect(needsActionTier(row({ due_date: "2026-11-28" }), today, 3)).toBe(4);
+    expect(needsActionTier(row({ due_date: "2026-11-28" }), today)).toBe(1);
+  });
+});
+
 describe("needsActionTier", () => {
   it("ranks tiers", () => {
     expect(needsActionTier(row({ due_date: "2026-11-20" }), today)).toBe(0);

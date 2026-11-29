@@ -16,9 +16,12 @@ import { assistantContext } from "@/lib/chat-prompts";
 import { isAiDemo } from "@/lib/ai-demo";
 import { isHrmoCss } from "@/lib/office-features";
 import { hasCalendar } from "@/lib/role-scope";
+import { getDisplay, getPrefs } from "@/lib/prefs-server";
+import { PrefsProvider } from "@/lib/prefs-client";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const [me, settings, { t }] = await Promise.all([getProfile(), getSettings(), getT()]);
+  const [me, settings, { t }, display] = await Promise.all([getProfile(), getSettings(), getT(), getDisplay()]);
+  const prefs = await getPrefs(me.id);
   const auditOnly = isAuditOnly(me);
   const links = auditOnly
     ? [
@@ -56,6 +59,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const showRole = !me.full_name.includes(roleLabel);
   const line2 = [showRole ? t(roleLabel) : null, me.office?.name ?? null].filter(Boolean).join(" · ");
   return (
+    <PrefsProvider date={prefs.dateFmt} time={prefs.timeFmt}>
     <div className="app-shell flex min-h-screen flex-col">
       <a href="#main" className="sr-only z-50 rounded-lg bg-white px-4 py-3 font-semibold text-brand-800 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
         {t("Skip to main content")}
@@ -70,7 +74,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <NavLinks part="inline" links={links} inline={inline} />
           <div className="ml-auto flex shrink-0 items-center gap-2">
             {me.office_id && me.role !== "admin" && <AlertBell officeCode={me.office?.code ?? null} />}
-            <AccountMenu />
+            <AccountMenu name={me.full_name} detail={line2} text={display.text} contrast={display.contrast} askAssistant={!auditOnly && !prefs.assistant} />
             <form action={signOut} className="hidden sm:block">
               <button
                 aria-label={t("Sign out")}
@@ -105,8 +109,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <HeaderScrollState />
       <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-4 pt-6 pb-20 sm:pt-8"><SigninNote />{children}</main>
       <SiteFooter className="mt-12 pb-24" help />
-      {!auditOnly && <AssistantLauncher userId={me.id} greeting={ctx.greeting} scope={ctx.scope} office={ctx.office} prompts={ctx.prompts} demo={isAiDemo()} />}
+      {!auditOnly && <AssistantLauncher showButton={prefs.assistant} userId={me.id} greeting={ctx.greeting} scope={ctx.scope} office={ctx.office} prompts={ctx.prompts} demo={isAiDemo()} />}
       <IdleLogout minutes={settings.idleTimeoutMinutes} />
     </div>
+    </PrefsProvider>
   );
 }

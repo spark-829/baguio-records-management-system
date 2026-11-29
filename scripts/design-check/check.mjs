@@ -8,6 +8,7 @@
 //   RMS_EMAIL=records@rms-demo.test RMS_PASSWORD=... \
 //     node scripts/design-check/check.mjs                     # + signed-in pages
 //   options: --url <base> --only /records,/reports --out report.json
+//            --display large-high   (sets the Large text and High contrast cookies)
 //
 // Needs Playwright with Chromium (preinstalled in Claude cloud sessions;
 // elsewhere: npm i -g playwright && npx playwright install chromium).
@@ -29,9 +30,11 @@ const arg = (name) => {
 const BASE = (arg("url") ?? process.env.RMS_URL ?? "https://baguio-rms.vicsonyaris29.workers.dev").replace(/\/$/, "");
 const OUT = arg("out");
 const ONLY = arg("only")?.split(",");
+const DISPLAY = arg("display");
 
 const PUBLIC = ["/login", "/login/forgot", "/track", "/developer", "/terms", "/privacy"];
-const SIGNED_IN = ["/", "/records", "/records/new", "/reports", "/map", "/assistant", "/help", "@record", "/admin/analytics", "/boxes", "/reports/released"];
+const SIGNED_IN = ["/", "/records", "/records/new", "/reports", "/map", "/assistant", "/help", "@record", "/admin/analytics", "/boxes", "/reports/released",
+  "/account", "/account/display", "/account/start", "/account/alerts", "/account/assistant", "/account/date-time", "/account/security", "/account/activity"];
 const VIEWPORTS = [
   { name: "phone", width: 375, height: 812 },
   { name: "desktop", width: 1280, height: 800 },
@@ -212,6 +215,7 @@ const paths = ONLY ? ONLY.filter((p) => signedIn || PUBLIC.includes(p)) : [...PU
 
 for (const vp of VIEWPORTS) {
   const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
+  if (DISPLAY === "large-high") await ctx.addCookies([{ name: "rms-text", value: "large", url: BASE }, { name: "rms-contrast", value: "high", url: BASE }]);
   const page = await ctx.newPage();
   for (const p of paths.filter((x) => PUBLIC.includes(x))) results.push({ path: p, viewport: vp.name, problems: await checkPage(page, p, vp) });
   if (signedIn) {

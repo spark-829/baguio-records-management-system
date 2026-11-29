@@ -65,3 +65,10 @@ export function demoHref(email: string, next: string): string {
   if (next) q.set("next", next);
   return `/login?${q.toString()}#password`;
 }
+
+/** True only for the shared demo accounts listed above (not any other @rms-demo.test account an administrator creates). */
+export function isDemoAccount(email: string | null | undefined): boolean {
+  const e = (email ?? "").trim().toLowerCase();
+  if (!e) return false;
+  return DEMO_START.some((a) => a.email === e) || DEMO_OFFICES.some((o) => o.accounts.some((a) => a.email === e));
+}

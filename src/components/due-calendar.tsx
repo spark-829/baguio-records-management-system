@@ -12,7 +12,7 @@ export type DueItem = { id: string; tracking_no: string; subject: string; due_da
 
 const TONE: Record<Tone, { dot: string; text: string; label: string }> = {
   late: { dot: "bg-red-600", text: "text-red-800", label: "Late (overdue)" },
-  soon: { dot: "bg-amber-500", text: "text-amber-900", label: "Due within 7 days" },
+  soon: { dot: "bg-amber-500", text: "text-amber-900", label: "Due within {n} days" },
   ok: { dot: "bg-emerald-600", text: "text-emerald-800", label: "On track" },
 };
 
@@ -33,7 +33,7 @@ const ymd = (d: Date) => d.toISOString().slice(0, 10);
  * colored dots under each date, tap a date to see what is due that day.
  * Large cells and words beside every color, for older staff and color-blind users.
  */
-export function DueCalendar({ items, today, lateTotal }: { items: DueItem[]; today: string; lateTotal?: number }) {
+export function DueCalendar({ items, today, lateTotal, soonDays = 7 }: { items: DueItem[]; today: string; lateTotal?: number; soonDays?: number }) {
   const t = useT();
   const lang = useLang();
   const fmt = useMemo(() => formats(dateLocale(lang)), [lang]);
@@ -83,7 +83,7 @@ export function DueCalendar({ items, today, lateTotal }: { items: DueItem[]; tod
         {(Object.keys(TONE) as Tone[]).map((tone) => (
           <li key={tone} className="flex items-center gap-1.5">
             <span className={`inline-block h-3 w-3 rounded-full ${TONE[tone].dot}`} aria-hidden />
-            {t(TONE[tone].label)}
+            {t(TONE[tone].label, { n: soonDays })}
           </li>
         ))}
         {lateCount > 0 && <li className="text-slate-600">{t("Tap today's date to also see everything that is late.")}</li>}
@@ -100,9 +100,9 @@ export function DueCalendar({ items, today, lateTotal }: { items: DueItem[]; tod
             {days.slice(0, weeks * 7).map((d) => {
                   const due = byDay.get(d) ?? [];
                   const inMonth = d.startsWith(month);
-                  const tones = due.map((it) => toneOf(it.due_date, today));
+                  const tones = due.map((it) => toneOf(it.due_date, today, soonDays));
                   const counts = (["late", "soon", "ok"] as Tone[]).map((tone) => [tone, tones.filter((x) => x === tone).length] as const).filter(([, n]) => n);
-                  const label = `${fmt.longDay.format(utc(d))}${d === today ? `, ${t("today")}` : ""}: ${due.length ? t("{n} due", { n: due.length }) + (counts.length ? ` (${counts.map(([tone, n]) => `${n} ${t(TONE[tone].label).toLowerCase()}`).join(", ")})` : "") : t("nothing due")}`;
+                  const label = `${fmt.longDay.format(utc(d))}${d === today ? `, ${t("today")}` : ""}: ${due.length ? t("{n} due", { n: due.length }) + (counts.length ? ` (${counts.map(([tone, n]) => `${n} ${t(TONE[tone].label, { n: soonDays }).toLowerCase()}`).join(", ")})` : "") : t("nothing due")}`;
                   return (
                     <div key={d} className="p-0.5">
                       <button
@@ -137,12 +137,12 @@ export function DueCalendar({ items, today, lateTotal }: { items: DueItem[]; tod
           {pickedItems.length === 0 ? (
             <p className="mt-2 text-slate-700">{t("Nothing is due on this day. Tap a date with a dot to see what is due.")}</p>
           ) : (
-            <Items list={pickedItems} today={today} />
+            <Items list={pickedItems} today={today} soonDays={soonDays} />
           )}
           {stillLate.length > 0 && (
             <>
               <h3 className="mt-4 text-base font-bold text-red-800">{t("Still late from earlier days ({n})", { n: lateN })}</h3>
-              <Items list={stillLate.slice(0, 3)} today={today} showDate />
+              <Items list={stillLate.slice(0, 3)} today={today} showDate soonDays={soonDays} />
               {lateN > lateListed && (
                 <Link prefetch={false} href="/records?overdue=1" className="mt-1 inline-block py-2 font-medium text-brand-700 underline">
                   {t("See all {n} late records", { n: lateN })}
@@ -157,13 +157,13 @@ export function DueCalendar({ items, today, lateTotal }: { items: DueItem[]; tod
 }
 
 
-function Items({ list, today, showDate = false }: { list: DueItem[]; today: string; showDate?: boolean }) {
+function Items({ list, today, showDate = false, soonDays = 7 }: { list: DueItem[]; today: string; showDate?: boolean; soonDays?: number }) {
   const t = useT();
   const short = new Intl.DateTimeFormat(dateLocale(useLang()), { month: "short", day: "numeric", timeZone: "UTC" });
   return (
     <ul className="mt-2 divide-y divide-slate-100">
       {list.map((it) => {
-        const tone = toneOf(it.due_date, today);
+        const tone = toneOf(it.due_date, today, soonDays);
         return (
           <li key={it.id}>
             <Link prefetch={false} href={`/records/${it.id}`} className="flex min-h-12 items-start gap-2 py-2 hover:bg-brand-50">
@@ -173,7 +173,7 @@ function Items({ list, today, showDate = false }: { list: DueItem[]; today: stri
                 <span className="block text-sm text-slate-600">
                   <span className="font-mono">{it.tracking_no}</span>
                   {it.office ? ` · ${t("now with {office}", { office: it.office })}` : ""} ·{" "}
-                  <span className={`font-semibold ${TONE[tone].text}`}>{showDate ? t("was due {date}", { date: short.format(utc(it.due_date)) }) : t(TONE[tone].label)}</span>
+                  <span className={`font-semibold ${TONE[tone].text}`}>{showDate ? t("was due {date}", { date: short.format(utc(it.due_date)) }) : t(TONE[tone].label, { n: soonDays })}</span>
                 </span>
               </span>
             </Link>

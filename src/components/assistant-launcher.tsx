@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Chat } from "@/app/(app)/assistant/chat";
 import { readChat } from "@/lib/chat-store";
 import { useT } from "@/lib/i18n/client";
+import { OPEN_ASSISTANT_EVENT } from "@/lib/account-prefs";
 
 // Below 1280px the panel is a modal; from 1280px it docks beside the page.
 const MODAL_QUERY = "(max-width: 79.99rem)";
@@ -26,10 +27,10 @@ function CloseIcon() {
   );
 }
 
-type LauncherProps = { userId: string; greeting: string; scope: string; office: string; prompts: string[]; demo: boolean };
+type LauncherProps = { showButton: boolean; userId: string; greeting: string; scope: string; office: string; prompts: string[]; demo: boolean };
 
-/** One labelled "Ask the assistant" button, fixed bottom-right, with a full-height panel on the right: docked and pushing the page from 1280px, a modal sheet below that, full screen on phones. Hidden on the full assistant page; hidden below sm on the register form. */
-export function AssistantLauncher({ userId, greeting, scope, office, prompts, demo }: LauncherProps) {
+/** One labelled "Ask the assistant" button (unless the person hid it in My settings; the My account menu then opens the panel through OPEN_ASSISTANT_EVENT), fixed bottom-right, with a full-height panel on the right: docked and pushing the page from 1280px, a modal sheet below that, full screen on phones. Hidden on the full assistant page; hidden below sm on the register form. */
+export function AssistantLauncher({ showButton, userId, greeting, scope, office, prompts, demo }: LauncherProps) {
   const t = useT();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -69,10 +70,21 @@ export function AssistantLauncher({ userId, greeting, scope, office, prompts, de
   useEffect(() => {
     if (!open && returnFocus.current) {
       returnFocus.current = false;
-      const id = requestAnimationFrame(() => launcher.current?.focus());
+      const id = requestAnimationFrame(() => (launcher.current ?? document.getElementById("account-trigger"))?.focus());
       return () => cancelAnimationFrame(id);
     }
   }, [open]);
+
+  // The My account menu opens the panel when the button is hidden.
+  useEffect(() => {
+    if (hideHere) return;
+    const onOpen = () => {
+      setEverOpened(true);
+      setOpen(true);
+    };
+    window.addEventListener(OPEN_ASSISTANT_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_ASSISTANT_EVENT, onOpen);
+  }, [hideHere]);
 
   useEffect(() => {
     if (!shown) return;
@@ -141,7 +153,7 @@ export function AssistantLauncher({ userId, greeting, scope, office, prompts, de
           </div>
         </>
       )}
-      {!hideHere && !open && (
+      {showButton && !hideHere && !open && (
         <button
           ref={launcher}
           type="button"

@@ -3,6 +3,7 @@ import type { SearchFilters, SearchRow } from "./types";
 import { isTxType, type TxType } from "./transaction-type";
 import { isBoxCode, normalizeBoxCode } from "./boxes";
 import { STATUS_ORDER } from "./labels";
+import type { SortKey } from "./account-prefs";
 
 /** One search box value: no control characters, trimmed, at most 200 characters; empty means not set. */
 export function cleanParam(v: string | undefined): string | undefined {
@@ -35,8 +36,8 @@ export function trackingGuesses(q: string | undefined, year = new Date().getFull
   return null;
 }
 
-async function rpc(supabase: SupabaseClient, f: SearchFilters, limit: number, excludeConfidential: boolean) {
-  const { data, error } = await supabase.rpc("rms_search_records_v5", {
+async function rpc(supabase: SupabaseClient, f: SearchFilters, limit: number, excludeConfidential: boolean, sort: SortKey = "newest") {
+  const args = {
     p_q: f.q || null,
     p_person: f.person || null,
     p_direction: f.direction || null,
@@ -55,25 +56,28 @@ async function rpc(supabase: SupabaseClient, f: SearchFilters, limit: number, ex
     p_open: Boolean(f.open),
     p_here: Boolean(f.here && f.office),
     p_priority: f.priority || null,
-  });
+  };
+  let { data, error } = await supabase.rpc("rms_search_records_v6", { ...args, p_sort: sort });
+  // Deployed before 20261129000300: the old search has no sort choice.
+  if (error && (error.code === "PGRST202" || error.message.includes("rms_search_records_v6"))) ({ data, error } = await supabase.rpc("rms_search_records_v5", args));
   if (error) throw new Error(error.message);
   return (data ?? []) as SearchRow[];
 }
 
 /** Runs the records search as the calling user (row-level security applies inside the database). */
-export async function searchRecordsPage(supabase: SupabaseClient, f: SearchFilters, limit = 50, excludeConfidential = false) {
+export async function searchRecordsPage(supabase: SupabaseClient, f: SearchFilters, limit = 50, excludeConfidential = false, sort: SortKey = "newest") {
   const guesses = trackingGuesses(f.q);
   let rows = guesses
-    ? (await Promise.all(guesses.map((q) => rpc(supabase, { ...f, q }, limit, excludeConfidential)))).flat()
-    : await rpc(supabase, f, limit, excludeConfidential);
+    ? (await Promise.all(guesses.map((q) => rpc(supabase, { ...f, q }, limit, excludeConfidential, sort)))).flat()
+    : await rpc(supabase, f, limit, excludeConfidential, sort);
   if (guesses) {
     const exact = [...new Map(rows.filter((r) => guesses.includes(r.tracking_no)).map((r) => [r.id, r])).values()];
-    rows = exact.length ? exact : await rpc(supabase, f, limit, excludeConfidential);
+    rows = exact.length ? exact : await rpc(supabase, f, limit, excludeConfidential, sort);
   }
   // Several topic words and nothing has all of them: show records with any of them (best matches first).
   const words = (f.q ?? "").trim().split(/\s+/).filter(Boolean);
   if (!guesses && rows.length === 0 && words.length > 1 && !/\b(or|OR)\b|"/.test(f.q!)) {
-    rows = await rpc(supabase, { ...f, q: words.join(" or ") }, limit, excludeConfidential);
+    rows = await rpc(supabase, { ...f, q: words.join(" or ") }, limit, excludeConfidential, sort);
   }
   // More may exist in the database when it returned a full page, even if the filters below drop rows
   const more = rows.length >= limit;

@@ -8,6 +8,8 @@ import { isOverdue } from "@/lib/workflow";
 import type { Status } from "@/lib/types";
 import { OverdueBadge, PriorityBadge, StatusBadge } from "@/components/badges";
 import { sortNeedsAction } from "@/lib/needs-action";
+import { getPrefs } from "@/lib/prefs-server";
+import { dateOpts } from "@/lib/account-prefs";
 import { DueCalendar } from "@/components/due-calendar";
 import { SecurityHub } from "./security-hub";
 import { CityOverview, ScopeLinks } from "./city-overview";
@@ -44,6 +46,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   if (me.role === "admin") return <SecurityHub me={me} />;
   if (isAuditOnly(me)) redirect("/admin/audit");
+  const prefs = await getPrefs(me.id);
+  const df = dateOpts(prefs);
   const oversight = isOversight({ role: me.role, officeCode: me.office?.code, features: me.office?.features });
   if (oversight && sp.scope === "city") {
     // City view: one aggregated call; the own-office queries below are skipped.
@@ -103,8 +107,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const inbox = officeRows ?? rows.filter(
     (r) => r.current_office_id === me.office_id && ["registered", "forwarded", "received", "under_action"].includes(r.status),
   );
-  const needsAction = sortNeedsAction(inbox, today).slice(0, 8);
-  const mine = sortNeedsAction((mineData ?? []) as unknown as Row[], today);
+  const needsAction = sortNeedsAction(inbox, today, prefs.dueDays).slice(0, 8);
+  const mine = sortNeedsAction((mineData ?? []) as unknown as Row[], today, prefs.dueDays);
   const officeHref = me.office ? `/records?office=${encodeURIComponent(me.office.code)}&here=1&open=1` : null;
   // First day of this month in Manila time, whatever the server's clock zone is
   const monthFrom = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(new Date()).slice(0, 8) + "01";
@@ -138,7 +142,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             {r.due_date ? (
               <span className={late ? "font-semibold text-red-700" : undefined}>{dueText(r.due_date, undefined, t)}</span>
             ) : (
-              t("Logged {date}", { date: fmtDate(r.created_at, lang) })
+              t("Logged {date}", { date: fmtDate(r.created_at, lang, df) })
             )}
             {hint ? ` · ${hint}` : ""}
           </span>
@@ -179,7 +183,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       <Link prefetch={false} href={showCal ? "/" : "/?cal=month"} className="inline-flex min-h-11 items-center font-semibold text-brand-700 underline underline-offset-4">
         {t(showCal ? "Hide month calendar" : "Show month calendar")}
       </Link>
-      {showCal && <DueCalendar today={today} lateTotal={overdueTotal} items={calItems} />}
+      {showCal && <DueCalendar soonDays={prefs.dueDays} today={today} lateTotal={overdueTotal} items={calItems} />}
     </div>
   );
 
@@ -193,16 +197,16 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     const ready = readyToSend(rows);
     const unboxed = notInBox(rows);
     const logged = loggedOn(rows, today);
-    const waiting = sortNeedsAction(inbox, today).slice(0, 5);
+    const waiting = sortNeedsAction(inbox, today, prefs.dueDays).slice(0, 5);
     const waitingNum = totalsError ? inbox.length : officeTotal;
     const waitingText = totalsError ? countText(inbox.length, capped) : String(officeTotal);
     const readyHref = "/records?direction=outgoing&status=completed";
     let fact: string;
     if (lateNum === 0) fact = `${t("Good day, {name}.", { name })} ${t("No records are late.")}`;
     else if (!oldest) fact = lateNum === 1 ? t("Good day, {name}. 1 record is late.", { name }) : t("Good day, {name}. {n} records are late.", { name, n: lateText });
-    else if (lateNum === 1) fact = t("Good day, {name}. 1 record is late; it is with {office}, late since {date}.", { name, office: oldest.name, date: fmtDate(oldest.since, lang) });
-    else if (lateGroups.length === 1 && !capped) fact = t("Good day, {name}. {n} records are late, all with {office}; the oldest is late since {date}.", { name, n: lateText, office: oldest.name, date: fmtDate(oldest.since, lang) });
-    else fact = t("Good day, {name}. {n} records are late in {offices} offices; the oldest is with {office}, late since {date}.", { name, n: lateText, offices: countText(lateGroups.length, capped), office: oldest.name, date: fmtDate(oldest.since, lang) });
+    else if (lateNum === 1) fact = t("Good day, {name}. 1 record is late; it is with {office}, late since {date}.", { name, office: oldest.name, date: fmtDate(oldest.since, lang, df) });
+    else if (lateGroups.length === 1 && !capped) fact = t("Good day, {name}. {n} records are late, all with {office}; the oldest is late since {date}.", { name, n: lateText, office: oldest.name, date: fmtDate(oldest.since, lang, df) });
+    else fact = t("Good day, {name}. {n} records are late in {offices} offices; the oldest is with {office}, late since {date}.", { name, n: lateText, offices: countText(lateGroups.length, capped), office: oldest.name, date: fmtDate(oldest.since, lang, df) });
 
     const deskStats = [
       { label: t("Late, all offices"), value: totalsError ? "—" : overdueTotal, href: "/records?overdue=1&open=1", alert: !totalsError && overdueTotal > 0 },
@@ -252,7 +256,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                   <li key={g.code}>
                     <Link prefetch={false} href={`/records?office=${encodeURIComponent(g.code)}&here=1&overdue=1`} className="grid gap-1 px-4 py-3 hover:bg-brand-50 sm:grid-cols-[minmax(0,1fr)_auto] sm:px-5">
                       <span className="min-w-0 break-words font-semibold text-ink">{g.name}</span>
-                      <span className="font-semibold text-red-700">{t("{n} late · since {date}", { n: g.count, date: fmtDate(g.since, lang) })}</span>
+                      <span className="font-semibold text-red-700">{t("{n} late · since {date}", { n: g.count, date: fmtDate(g.since, lang, df) })}</span>
                     </Link>
                   </li>
                 ))}
@@ -301,7 +305,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             <Link prefetch={false} href={showCal ? "/" : "/?cal=month"} className="inline-flex min-h-11 items-center font-semibold text-brand-700 underline underline-offset-4">
               {t(showCal ? "Hide month calendar" : "Show month calendar")}
             </Link>
-            {showCal && <DueCalendar today={today} lateTotal={overdueTotal} items={calItems} />}
+            {showCal && <DueCalendar soonDays={prefs.dueDays} today={today} lateTotal={overdueTotal} items={calItems} />}
           </div>
         </div>
       </div>
@@ -317,7 +321,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   if (screen === "window") {
     const todayRows = (todayData ?? []) as unknown as Row[];
     const queue = windowQueue(todayRows, today, me.id, me.office_id);
-    const waiting = sortNeedsAction(inbox, today);
+    const waiting = sortNeedsAction(inbox, today, prefs.dueDays);
     const queueText = countText(queue.length, todayRows.length >= OFFICE_CAP);
     const waitingText = totalsError ? countText(inbox.length, officeCapped) : String(officeTotal);
     const todayHref = `/records?from=${today}`;
@@ -376,7 +380,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   }
 
   if (screen === "head") {
-    const decide = sortNeedsAction(needsDecision(inbox), today);
+    const decide = sortNeedsAction(needsDecision(inbox), today, prefs.dueDays);
     const late = lateHere(inbox, today);
     const decideText = countText(decide.length, officeCapped);
     const lateText = countText(late.length, officeCapped);

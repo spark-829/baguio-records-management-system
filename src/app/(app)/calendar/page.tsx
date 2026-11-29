@@ -4,6 +4,7 @@ import { getT, pageTitle } from "@/lib/i18n/server";
 import { getProfile } from "@/lib/session";
 import { hasCalendar } from "@/lib/role-scope";
 import { createClient } from "@/lib/supabase/server";
+import { getPrefs } from "@/lib/prefs-server";
 
 export const generateMetadata = pageTitle("Calendar");
 
@@ -16,6 +17,7 @@ const UPCOMING_CAP = 700;
 export default async function CalendarPage() {
   const [{ t }, me] = await Promise.all([getT(), getProfile()]);
   if (!hasCalendar(me)) redirect("/");
+  const prefs = await getPrefs(me.id);
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(new Date());
   const supabase = await createClient();
   type Row = { id: string; tracking_no: string; subject: string; due_date: string; current_office: { name: string } | null };
@@ -49,7 +51,7 @@ export default async function CalendarPage() {
           {t("The calendar could not load. Try again in a minute.")}
         </p>
       ) : (
-        <DueCalendar today={today} lateTotal={lateTotal} items={items} />
+        <DueCalendar soonDays={prefs.dueDays} today={today} lateTotal={lateTotal} items={items} />
       )}
     </div>
   );

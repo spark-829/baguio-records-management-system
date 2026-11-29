@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fmtDate, fmtDateTime, greetingName } from "../src/lib/labels";
+import { fmtDate, fmtDateTime, fmtTime, greetingName } from "../src/lib/labels";
 
 describe("date formatting", () => {
   it("uses Manila time", () => {
@@ -42,5 +42,15 @@ describe("greetingName", () => {
     expect(greetingName("Atty. Teresa Navarro (City Legal Officer)")).toBe("Teresa");
     expect(greetingName("Civil Registry Window Clerk")).toBe("Civil Registry Window Clerk");
     expect(greetingName("Mayor's Office Head")).toBe("Mayor's Office Head");
+  });
+  it("applies the chosen date and time format", () => {
+    const v = "2026-10-28T08:30:00Z";
+    expect(fmtDate(v, "en", { date: "dmy" })).toBe("28 Oct 2026");
+    expect(fmtDate(v, "fil", { date: "dmy" })).toBe("28 Okt 2026");
+    expect(fmtDate(v, "en", { date: "iso" })).toBe("2026-10-28");
+    expect(fmtTime(v, "en", { time: "24" })).toBe("16:30");
+    expect(fmtTime(v, "en", { time: "12" })).toMatch(/^4:30 PM$/i);
+    expect(fmtDateTime(v, "en", { date: "iso", time: "24" })).toBe("2026-10-28 16:30");
+    expect(fmtDateTime(v, "fil", {})).toBe("Okt 28, 2026, 4:30 PM");
   });
 });
