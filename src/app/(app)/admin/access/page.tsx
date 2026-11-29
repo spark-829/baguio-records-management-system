@@ -5,18 +5,10 @@ import { redirect } from "next/navigation";
 import { getProfile, canAudit } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { fmtDateTime } from "@/lib/labels";
+import { ACCESS_EVENT_LABEL } from "@/lib/access-events";
+import { PersonAccessReport, type PersonAccessRow } from "@/components/person-access-report";
 
-const EVENT_LABEL: Record<string, string> = {
-  login_success: "Signed in",
-  login_failed: "Failed sign-in",
-  account_locked: "Account locked",
-  locked_attempt: "Sign-in while locked",
-  logout: "Signed out",
-  idle_logout: "Signed out (inactive)",
-  mfa_verified: "Two-step code accepted",
-  view_record: "Opened record",
-  download: "Downloaded file",
-};
+const EVENT_LABEL = ACCESS_EVENT_LABEL;
 const ALERT = new Set(["login_failed", "account_locked", "locked_attempt"]);
 
 type Row = {
@@ -127,41 +119,7 @@ export default async function AccessHistoryPage({ searchParams }: { searchParams
         </p>
       )}
 
-      <section className="card space-y-3 p-4">
-        <div>
-          <h2 className="font-semibold">{t("Who accessed this person's records?")}</h2>
-          <p className="text-sm text-slate-600">
-            {t("For Data Privacy Act requests. Lists every time a record naming this person as sender or recipient was opened or downloaded.")}
-          </p>
-        </div>
-        <Form action="/admin/access" prefetch={false} className="flex flex-wrap gap-2">
-          <label htmlFor="acc-person" className="sr-only">{t("Person's name")}</label>
-          <input id="acc-person" name="person" defaultValue={sp.person ?? ""} className="input w-72" placeholder={t("e.g. Juan dela Cruz")} minLength={3} required />
-          <button className="btn-secondary">{t("Run report")}</button>
-        </Form>
-        {report?.error && <p className="text-sm text-red-700">{report.error.message}</p>}
-        {report?.data && (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-slate-50 text-left text-sm font-semibold text-slate-600">
-                <tr><th className="px-3 py-2">{t("When")}</th><th className="px-3 py-2">{t("Who")}</th><th className="px-3 py-2">{t("What")}</th><th className="px-3 py-2">{t("Record")}</th><th className="px-3 py-2">{t("IP")}</th></tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {(report.data as { tracking_no: string; subject: string; record_id: string; event: string; accessed_by: string; ip: string | null; accessed_at: string }[]).map((r, i) => (
-                  <tr key={i}>
-                    <td className="whitespace-nowrap px-3 py-2 text-slate-600">{fmtDateTime(r.accessed_at, lang)}</td>
-                    <td className="px-3 py-2">{r.accessed_by}</td>
-                    <td className="px-3 py-2">{t(EVENT_LABEL[r.event] ?? r.event)}</td>
-                    <td className="px-3 py-2">{r.subject === "(confidential)" ? <span className="font-mono whitespace-nowrap">{r.tracking_no}</span> : <Link className="tap-link font-mono whitespace-nowrap text-brand-700 hover:underline" href={`/records/${r.record_id}`}>{r.tracking_no}</Link>} <span className="text-slate-600">{r.subject === "(confidential)" ? t("Confidential record") : r.subject}</span></td>
-                    <td className="px-3 py-2 font-mono text-xs">{r.ip || "—"}</td>
-                  </tr>
-                ))}
-                {(report.data as unknown[]).length === 0 && <tr><td colSpan={5} className="px-3 py-4 text-center text-slate-500">{t("No access found for records naming “{name}”.", { name: sp.person ?? "" })}</td></tr>}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+      <PersonAccessReport action="/admin/access" person={sp.person} rows={(report?.data as PersonAccessRow[] | null | undefined) ?? null} error={report?.error?.message} />
     </div>
   );
 }

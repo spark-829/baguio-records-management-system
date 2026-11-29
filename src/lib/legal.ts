@@ -67,7 +67,7 @@ export const TERMS: LegalDoc = {
       paras: [
         "Every sign-in, failed sign-in, sign-out, record you open and file you download is logged with your name, date, time and IP address.",
         "Every change to a record or a setting goes into an audit trail. Each entry is chained to the one before it, so a changed or deleted entry can be detected, and entries cannot be edited or deleted.",
-        "Administrators and auditors can read these logs.",
+        "Administrators and auditors can read these logs. The Data Privacy Officer can see who opened the records about a person who asks.",
       ],
     },
     {

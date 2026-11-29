@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { auditorFlag, canAudit, hasCalendar, isAuditOnly, officeFromForm } from "../src/lib/role-scope";
+import { auditorFlag, canAudit, canRunPersonReport, hasCalendar, isAuditOnly, isDpo, officeFromForm } from "../src/lib/role-scope";
 
 const OFFICE = "6f1c2d3e-4a5b-4c6d-8e9f-0a1b2c3d4e5f";
 
@@ -49,5 +49,22 @@ describe("hasCalendar", () => {
     expect(hasCalendar({ role: "admin" })).toBe(false);
     expect(hasCalendar({ role: "viewer" })).toBe(false);
     expect(hasCalendar({ role: "viewer", is_auditor: true, office_id: null })).toBe(false);
+  });
+});
+
+describe("isDpo / canRunPersonReport", () => {
+  it("treats only the City Legal head as the DPO", () => {
+    expect(isDpo({ role: "dept_head", office: { code: "CLO" } })).toBe(true);
+    expect(isDpo({ role: "staff", office: { code: "CLO" } })).toBe(false);
+    expect(isDpo({ role: "dept_head", office: { code: "CPDO" } })).toBe(false);
+    expect(isDpo({ role: "dept_head", office: null })).toBe(false);
+  });
+  it("lets admins, auditors and the DPO run the person report, nobody else", () => {
+    expect(canRunPersonReport({ role: "admin" })).toBe(true);
+    expect(canRunPersonReport({ role: "viewer", is_auditor: true })).toBe(true);
+    expect(canRunPersonReport({ role: "dept_head", office: { code: "CLO" } })).toBe(true);
+    expect(canRunPersonReport({ role: "dept_head", office: { code: "HRMO" } })).toBe(false);
+    expect(canRunPersonReport({ role: "records_officer", office: { code: "CLO" } })).toBe(false);
+    expect(canRunPersonReport({ role: "viewer", office: { code: "CLO" } })).toBe(false);
   });
 });
