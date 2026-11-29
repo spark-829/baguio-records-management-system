@@ -1,7 +1,7 @@
 import { getT } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
-import { BrandLockup, SiteFooter } from "@/components/brand";
-import { LangToggle } from "@/components/lang-toggle";
+import { SiteFooter } from "@/components/brand";
+import { PublicHeader } from "@/components/public-header";
 import { ITEMS, SCALE } from "@/lib/satisfaction";
 import { submitSurvey } from "./actions";
 import { PrivacyNotice } from "@/components/privacy-notice";
@@ -28,12 +28,7 @@ export default async function SurveyPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="on-dark border-b-4 border-gold-500 bg-brand-700 text-white">
-        <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2 sm:py-3">
-          <BrandLockup />
-          <div className="ml-auto"><LangToggle dark /></div>
-        </div>
-      </header>
+      <PublicHeader width="max-w-3xl" />
       <main id="main" className="mx-auto w-full max-w-3xl flex-1 space-y-5 px-4 py-6 sm:py-8">
         <h1 className="text-2xl font-bold">{t("Client Satisfaction Survey")}</h1>
         {bad && (

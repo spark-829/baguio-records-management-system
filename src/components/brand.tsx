@@ -18,15 +18,18 @@ export function PineMark({ className = "h-10 w-10 text-gold-100" }: { className?
   );
 }
 
-/** `compact` hides the sub line from xl up so the app header row fits at 1280px. */
-export function BrandLockup({ sub = true, compact = false }: { sub?: boolean; compact?: boolean }) {
+/**
+ * Logo and name for the city-style masthead (taller branding band, after baguio.gov.ph).
+ * The mark grows from phone to desktop; the sub line shows from sm up.
+ */
+export function BrandLockup({ sub = true }: { sub?: boolean }) {
   const t = useT();
   return (
-    <span className="flex items-center gap-3">
-      <PineMark className="h-11 w-11 shrink-0 text-gold-100" />
+    <span className="flex items-center gap-2.5 sm:gap-3">
+      <PineMark className="h-11 w-11 shrink-0 text-gold-100 sm:h-14 sm:w-14" />
       <span className="leading-tight">
-        <span className="block text-xl font-bold tracking-tight text-white">{t("Baguio RMS")}</span>
-        {sub && <span className={`brand-sub hidden text-xs text-brand-100 sm:block${compact ? " xl:hidden" : ""}`}>{t("Records Management System")}</span>}
+        <span className="block text-lg font-bold tracking-tight text-white sm:text-2xl">{t("Baguio RMS")}</span>
+        {sub && <span className="brand-sub hidden text-sm text-brand-100 sm:block">{t("Records Management System")}</span>}
       </span>
     </span>
   );

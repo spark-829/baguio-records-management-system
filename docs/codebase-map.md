@@ -66,7 +66,7 @@ Outside `(app)`: `src/app/login` (demo accounts in a scroll box `all-accounts.ts
 | `chat-prompts.ts` | assistant greeting, scope line and role-based starter questions |
 | `chat-store.ts` | assistant chat kept in sessionStorage per user, wiped at /login |
 | `nav-progress.ts` | which link clicks and GET form submits start a page change (top progress bar in `components/nav-progress.tsx`, mounted in the root layout) |
-| `nav.ts` | `isActive` (current main link), `inlineNav` (links go inline in the header only when there are at most 6; else in the Menu sheet) |
+| `nav.ts` | `isActive` (current main link), `inlineNav` (links go in the menu band under the masthead from xl when there are at most 9; else in the Menu sheet) |
 | `api.ts` | `apiContext`, `aiError` for routes |
 | `i18n/` | `core.ts` (`makeT`), `server.ts` (`getT`), `client.tsx` (`useT`), `fil.ts` (dictionary, grep only) |
 | `qr.ts`, `watermark.ts`, `shrink-image.ts`, `image-size.ts` | QR, PDF stamp, image helpers |

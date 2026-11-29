@@ -71,10 +71,11 @@ html {
   scroll-padding-bottom: 6rem;
   /* keeps a focused field below the sticky header (WCAG 2.4.11); 10rem covers the name strip under xl
      (measured 146px at 320px wide, longer office names in Filipino can add a line) */
-  scroll-padding-top: 10rem;
+  scroll-padding-top: 11rem;
   -webkit-text-size-adjust: 100%;
 }
 @media (min-width: 80rem) {
+  /* from xl only the menu band (3.5rem + mint edge) stays on screen once the branding band scrolls away */
   html { scroll-padding-top: 5rem; }
 }
 /* the full assistant page's sticky composer (textarea plus note) is taller */
@@ -281,10 +282,55 @@ main table tbody tr:hover {
   /* The page is 26rem narrower, so the header folds like a narrow screen: links into the Menu button, name into the strip. */
   html[data-assistant="open"] .shell-who { display: none; }
   html[data-assistant="open"] .shell-who-strip { display: block; }
-  html[data-assistant="open"] .shell-nav-inline { display: none; }
+  html[data-assistant="open"] .shell-navband { display: none; }
   html[data-assistant="open"] .shell-menu { display: inline-flex; }
   html[data-assistant="open"] .shell-sheet { display: block; }
-  html[data-assistant="open"] { scroll-padding-top: 6rem; }
+  html[data-assistant="open"] { scroll-padding-top: 9rem; }
+  /* City-site header: the 5rem branding band scrolls away and the menu band sticks at the top.
+     Only while the menu band shows (not when the docked assistant folds the links into the Menu button). */
+  html:not([data-assistant="open"]) .shell-header[data-navband] { top: -5rem; }
+}
+
+/* Menu band links (src/components/nav-links.tsx), after baguio.gov.ph: tall white links on the dark teal band,
+   a mint bar grows from the centre on hover or keyboard focus, and stays under the current page. */
+.nav-band-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 3.5rem;
+  padding-inline: 0.875rem;
+  font-size: 1rem;
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.nav-band-link:hover { background-color: rgb(255 255 255 / 0.1); }
+.nav-band-link[aria-current="page"] { background-color: rgb(0 0 0 / 0.15); }
+.nav-band-link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.5rem;
+  bottom: 0;
+  height: 4px;
+  border-radius: 2px 2px 0 0;
+  background: var(--color-gold-300);
+  transform: scaleX(0);
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.nav-band-link:hover::after,
+.nav-band-link:focus-visible::after,
+.nav-band-link[aria-current="page"]::after { transform: scaleX(1); }
+.nav-band-link:focus-visible { outline-offset: -4px; }
+
+/* Menu sheet and header panels drop in: a short fade and slide, transform and opacity only. */
+.sheet-drop { animation: sheet-drop 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes sheet-drop {
+  from { opacity: 0; transform: translateY(-0.5rem); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-band-link::after { transition: none; }
+  .sheet-drop { animation: none; }
 }
 
 /* Phones held sideways (QA-109): the screen is short, so the header keeps to one slim row (no name strip, and it
@@ -293,7 +339,7 @@ main table tbody tr:hover {
 @media (orientation: landscape) and (max-height: 32rem) {
   .shell-header { position: relative; }
   html, html[data-assistant="open"] { scroll-padding-top: 0; }
-  .shell-bar { padding-block: 0.25rem; }
+  .shell-bar { padding-block: 0.25rem; height: auto; }
   .shell-who, .shell-who-strip, .brand-sub { display: none; }
   html[data-assistant="open"] .shell-who-strip { display: none; }
   .assistant-fab { right: 1rem; bottom: 1rem; }

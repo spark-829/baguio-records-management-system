@@ -498,6 +498,8 @@ export const FIL: Record<string, string> = {
   "Anything you were typing and have not saved will be lost.": "Mawawala ang anumang tina-type mo na hindi pa naise-save.",
   "Yes, keep me signed in": "Oo, manatiling naka-sign in",
   "Main menu": "Pangunahing menu",
+  "Staff sign-in": "Pag-sign in ng kawani",
+  "Public pages": "Mga pampublikong pahina",
   "Menu": "Menu",
   "Close menu": "Isara ang menu",
   "Sent to {office}": "Ipinadala sa {office}",

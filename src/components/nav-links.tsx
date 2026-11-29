@@ -14,7 +14,9 @@ type Props = { links: NavLink[]; inline: boolean; signOutSlot?: React.ReactNode 
 
 /**
  * Main menu, used twice as a direct child of the header bar so the Menu button comes last in the tab order.
- * - part="inline": the links sit in the header from xl up (the shell CSS hides them while the assistant panel is docked).
+ * - part="inline": the links fill the teal menu band under the masthead from xl up (the band is hidden while the assistant panel is docked).
+ *   Up to 9 links; a long translation (Filipino, administrator) wraps to a second row instead of running off the page.
+ *   Hover grows a mint bar from the centre; the current page keeps the bar (see `.nav-band-link` in globals.css).
  * - part="menu": the Menu button and its sheet, below xl, or at every width when there are too many links to fit inline (see `inlineNav`).
  */
 export function NavLinks({ part, ...props }: Props & { part: "inline" | "menu" }) {
@@ -26,7 +28,7 @@ function InlineLinks({ links, inline }: Props) {
   const t = useT();
   if (!inline) return null;
   return (
-    <nav aria-label={t("Main menu")} className="shell-nav-inline hidden items-stretch gap-1 self-stretch xl:flex">
+    <nav aria-label={t("Main menu")} className="shell-nav-inline -mx-2 flex flex-wrap items-stretch">
       {links.map((l) => {
         const active = isActive(path, l.href);
         return (
@@ -35,7 +37,7 @@ function InlineLinks({ links, inline }: Props) {
             key={l.href}
             href={l.href}
             aria-current={active ? "page" : undefined}
-            className={`inline-flex min-h-11 items-center border-b-4 px-3 text-base text-white hover:bg-white/10 ${active ? "border-gold-300 font-bold" : "border-transparent font-semibold"}`}
+            className={`nav-band-link ${active ? "font-bold" : "font-semibold"}`}
           >
             {l.label}
           </Link>
@@ -86,7 +88,7 @@ function MenuSheet({ links, inline, signOutSlot }: Props) {
         aria-label={open ? t("Close menu") : t("Menu")}
         title={open ? t("Close menu") : t("Menu")}
         onClick={() => setOpen((o) => !o)}
-        className={`shell-menu h-11 w-11 items-center justify-center rounded-lg border-2 border-white/60 hover:bg-white/10 ${inline ? "inline-flex xl:hidden" : "inline-flex"}`}
+        className={`shell-menu h-11 w-11 shrink-0 items-center justify-center rounded-lg border-2 border-white/60 hover:bg-white/10 ${inline ? "inline-flex xl:hidden" : "inline-flex"}`}
       >
         {open ? <CloseIcon /> : <MenuIcon />}
       </button>
@@ -94,7 +96,7 @@ function MenuSheet({ links, inline, signOutSlot }: Props) {
         <div
           ref={sheet}
           id="main-menu"
-          className={`shell-sheet absolute inset-x-0 top-full z-50 border-b border-slate-300 max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain bg-white text-base text-slate-900 shadow-lg ${inline ? "xl:hidden" : ""}`}
+          className={`shell-sheet sheet-drop absolute inset-x-0 top-full z-50 border-b border-slate-300 max-h-[calc(100dvh-10rem)] overflow-y-auto overscroll-contain bg-white text-base text-slate-900 shadow-lg ${inline ? "xl:hidden" : ""}`}
         >
           <nav aria-label={t("Main menu")} className="mx-auto flex max-w-7xl flex-col px-4 py-2">
             {links.map((l) => {

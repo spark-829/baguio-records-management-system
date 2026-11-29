@@ -30,7 +30,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <a href="#main" className="sr-only z-50 rounded-lg bg-white px-4 py-3 font-semibold text-brand-800 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
         {t("Skip to main content")}
       </a>
-      <PublicHeader developer />
+      <PublicHeader developer current="/login" />
       <main id="main" className="flex-1 bg-page px-4 py-8 sm:py-12">
         <div className="mx-auto grid w-full max-w-5xl items-start gap-8 md:grid-cols-2">
           <div className="space-y-8">

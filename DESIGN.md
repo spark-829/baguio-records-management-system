@@ -121,9 +121,9 @@ tracking numbers. Senior-friendly scale: 15 / 17 / 18 (body) / 21 / 24 /
 Max width 7xl, 16px side gutter on phones. Left-aligned text and forms.
 Header + horizontal nav on desktop, Menu button on phones. Tables scroll in
 their own box on phones. The assistant is one labelled button fixed at the bottom right ("Ask" on phones, "Ask the assistant" from 640px up), lifted above sticky action bars such as the register form's Save bar. Its panel opens bottom-right on wider screens and full screen on phones; closing returns focus to the button.
-Header: lockup left; language, alerts, name block (name plus role · office, truncated with the full text on hover), My account and Sign out on the right. One row at 1280.
+Header (after baguio.gov.ph): tall teal branding band with the lockup left and alerts, name block (name plus role · office), My account and Sign out right; then a dark teal menu band (links with a mint bar that grows from the centre on hover, kept under the current page); then the mint edge. From xl the branding band scrolls away and the menu band sticks.
 Page header: h1 text-2xl, meta line, actions right (secondary first, primary last).
-Public pages (/login, /track) use the same header with lockup and language only.
+Public pages (/login, /track, /survey, /terms, /privacy) use the same bands: lockup and language, and a menu band with Staff sign-in and Track your document.
 The assistant panel is non-modal on wider screens: Esc closes it when focus is inside; it is modal and full screen on phones.
 
 ## Elevation & Depth

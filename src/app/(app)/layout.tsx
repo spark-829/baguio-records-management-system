@@ -49,6 +49,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           ? [{ href: "/reports/satisfaction", label: t("Client satisfaction") }]
           : []),
       ];
+  const inline = inlineNav(links.length);
   const ctx = assistantContext(me);
   const roleLabel = ROLE_LABEL[me.role];
   const showRole = !me.full_name.includes(roleLabel);
@@ -58,17 +59,18 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <a href="#main" className="sr-only z-50 rounded-lg bg-white px-4 py-3 font-semibold text-brand-800 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
         {t("Skip to main content")}
       </a>
-      <header className="shell-header no-print on-dark sticky top-0 z-30 border-b-4 border-gold-500 bg-brand-700 text-white">
-        <div className="shell-bar mx-auto flex max-w-7xl items-center gap-x-3 px-4 py-2 xl:py-0">
-          <Link prefetch={false} href="/" className="flex min-h-11 items-center rounded-lg">
-            <BrandLockup compact />
+      {/* City-style header (after baguio.gov.ph): a tall branding band, then a teal menu band with a mint edge.
+          From xl the branding band scrolls away and the menu band stays (sticky with a negative top, see globals.css). */}
+      <header data-navband={inline ? "" : undefined} className="shell-header no-print on-dark sticky top-0 z-30 border-b-4 border-gold-500 bg-brand-700 text-white">
+        <div className="shell-bar mx-auto flex max-w-7xl items-center gap-x-2 px-4 py-3 sm:gap-x-3 xl:h-20 xl:py-0">
+          <Link prefetch={false} href="/" className="flex min-h-11 min-w-0 items-center rounded-lg">
+            <BrandLockup />
           </Link>
-          <NavLinks part="inline" links={links} inline={inlineNav(links.length)} />
           <div className="ml-auto flex items-center gap-2">
             {me.office_id && me.role !== "admin" && <AlertBell officeCode={me.office?.code ?? null} />}
-            <div className="shell-who hidden min-w-0 max-w-[14rem] text-sm leading-tight xl:block xl:text-right" title={line2 ? `${me.full_name} · ${line2}` : me.full_name}>
-              <div className="font-semibold [overflow-wrap:anywhere]">{me.full_name}</div>
-              <div className="text-xs text-brand-100 [overflow-wrap:anywhere]">{line2}</div>
+            <div className="shell-who hidden min-w-0 max-w-[22rem] text-sm leading-tight xl:block xl:text-right" title={line2 ? `${me.full_name} · ${line2}` : me.full_name}>
+              <div className="text-base font-semibold [overflow-wrap:anywhere]">{me.full_name}</div>
+              <div className="text-brand-100 [overflow-wrap:anywhere]">{line2}</div>
             </div>
             <AccountMenu />
             <form action={signOut} className="hidden sm:block">
@@ -84,7 +86,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <NavLinks
             part="menu"
             links={links}
-            inline={inlineNav(links.length)}
+            inline={inline}
             signOutSlot={
               <form action={signOut}>
                 <button className="flex min-h-12 w-full items-center gap-3 border-l-4 border-transparent px-3 text-left font-semibold text-slate-700 hover:bg-brand-50 hover:text-brand-900">
@@ -95,6 +97,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             }
           />
         </div>
+        {inline && (
+          <div className="shell-navband hidden border-t border-white/15 bg-brand-800 xl:block">
+            <div className="mx-auto max-w-7xl px-4">
+              <NavLinks part="inline" links={links} inline />
+            </div>
+          </div>
+        )}
         <div className="shell-who-strip bg-brand-800 px-4 py-1.5 text-sm xl:hidden" title={line2 ? `${me.full_name} · ${line2}` : me.full_name}>
           <div className="mx-auto max-w-7xl leading-snug [overflow-wrap:anywhere]">
             <span className="font-semibold">{me.full_name}</span>
