@@ -87,8 +87,8 @@ rules and checks are in `docs/design/principles.md` and
 
 ## Overview
 An Operate-mode tool for City Hall staff, plus a Read-mode public tracking
-page. Calm, civic and plain: dark teal header with a mint stripe (the
-baguio.gov.ph palette), cool grey page, white content cards, large type. Ambition shows as
+page. Calm, civic and plain: tall teal header bar like
+baguio.gov.ph's (the city palette), cool grey page, white content cards, large type. Ambition shows as
 precision and restraint, not decoration.
 
 ## Colors
@@ -100,7 +100,7 @@ white: large text, borders and accents only.
 
 ### Secondary
 Mint (the `gold-*` token names are kept so classes stay stable; the city
-site has no gold): `gold-500` #addfd3 for the header stripe and highlights,
+site has no gold): `gold-500` #addfd3 for the footer stripe and highlights,
 `gold-800` on `gold-100` for text (11.2:1). Never mint text on white.
 ### Neutral
 `ink` #404040 on `page` #ebeff3 for body (9:1). Secondary text
@@ -121,9 +121,9 @@ tracking numbers. Senior-friendly scale: 15 / 17 / 18 (body) / 21 / 24 /
 Max width 7xl, 16px side gutter on phones. Left-aligned text and forms.
 Header + horizontal nav on desktop, Menu button on phones. Tables scroll in
 their own box on phones. The assistant is one labelled button fixed at the bottom right ("Ask" on phones, "Ask the assistant" from 640px up), lifted above sticky action bars such as the register form's Save bar. Its panel opens bottom-right on wider screens and full screen on phones; closing returns focus to the button.
-Header: lockup left; language, alerts, name block (name plus role · office, truncated with the full text on hover), My account and Sign out on the right. One row at 1280.
+Header (copied in layout and motion from baguio.gov.ph): one tall teal bar, 88px from sm up: large mark, then "Baguio RMS" and "Records Management System" split by a thin white rule; white links beside it with a 2px white underline that slides in from the left (0.2s) on hover and stays under the current page; alerts, My account and Sign out right; soft shadow once scrolled. Name and role · office in a slim strip under the bar. Phones and many-link roles: Menu button, teal drop-down panel.
 Page header: h1 text-2xl, meta line, actions right (secondary first, primary last).
-Public pages (/login, /track) use the same header with lockup and language only.
+Public pages (/login, /track, /survey, /terms, /privacy) use the same bar with the lockup and language only (Developer on /login).
 The assistant panel is non-modal on wider screens: Esc closes it when focus is inside; it is modal and full screen on phones.
 
 ## Elevation & Depth

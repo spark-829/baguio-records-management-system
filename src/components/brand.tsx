@@ -18,15 +18,24 @@ export function PineMark({ className = "h-10 w-10 text-gold-100" }: { className?
   );
 }
 
-/** `compact` hides the sub line from xl up so the app header row fits at 1280px. */
-export function BrandLockup({ sub = true, compact = false }: { sub?: boolean; compact?: boolean }) {
+/**
+ * Logo and name, set like the baguio.gov.ph header: a large mark, then two lines split by a thin white rule
+ * (there "Republic of the Philippines" / "City Government of Baguio"; here our own name, never the City's).
+ * Phones show the name only, so the header row still fits the buttons at 375px.
+ */
+export function BrandLockup({ sub = true }: { sub?: boolean }) {
   const t = useT();
   return (
-    <span className="flex items-center gap-3">
-      <PineMark className="h-11 w-11 shrink-0 text-gold-100" />
-      <span className="leading-tight">
-        <span className="block text-xl font-bold tracking-tight text-white">{t("Baguio RMS")}</span>
-        {sub && <span className={`brand-sub hidden text-xs text-brand-100 sm:block${compact ? " xl:hidden" : ""}`}>{t("Records Management System")}</span>}
+    <span className="flex min-w-0 items-center gap-3">
+      <PineMark className="h-14 w-14 shrink-0 text-gold-100 sm:h-[4.5rem] sm:w-[4.5rem]" />
+      <span className="flex min-w-0 flex-col items-start gap-1 leading-tight">
+        <span className="text-base font-semibold text-white sm:text-lg">{t("Baguio RMS")}</span>
+        {sub && (
+          <>
+            <span aria-hidden="true" className="brand-sub hidden h-px w-full bg-white sm:block" />
+            <span className="brand-sub hidden text-base text-white sm:block">{t("Records Management System")}</span>
+          </>
+        )}
       </span>
     </span>
   );

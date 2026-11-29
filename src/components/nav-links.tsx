@@ -13,9 +13,11 @@ type NavLink = { href: string; label: string };
 type Props = { links: NavLink[]; inline: boolean; signOutSlot?: React.ReactNode };
 
 /**
- * Main menu, used twice as a direct child of the header bar so the Menu button comes last in the tab order.
- * - part="inline": the links sit in the header from xl up (the shell CSS hides them while the assistant panel is docked).
- * - part="menu": the Menu button and its sheet, below xl, or at every width when there are too many links to fit inline (see `inlineNav`).
+ * Main menu, after the baguio.gov.ph header. Used twice as a direct child of the header bar so the Menu button comes last in the tab order.
+ * - part="inline": white links beside the logo from xl up; a thin white underline slides in from the left on hover and stays under
+ *   the current page (`.city-link` in globals.css). The shell CSS hides them while the assistant panel is docked.
+ * - part="menu": the Menu button and a teal panel that drops from the header, below xl, or at every width when there are too many
+ *   links to fit inline (see `inlineNav`). The current page shows a short white dash after its name, as on the city site.
  */
 export function NavLinks({ part, ...props }: Props & { part: "inline" | "menu" }) {
   return part === "inline" ? <InlineLinks {...props} /> : <MenuSheet {...props} />;
@@ -26,7 +28,7 @@ function InlineLinks({ links, inline }: Props) {
   const t = useT();
   if (!inline) return null;
   return (
-    <nav aria-label={t("Main menu")} className="shell-nav-inline hidden items-stretch gap-1 self-stretch xl:flex">
+    <nav aria-label={t("Main menu")} className="shell-nav-inline hidden items-center gap-6 xl:flex">
       {links.map((l) => {
         const active = isActive(path, l.href);
         return (
@@ -35,7 +37,7 @@ function InlineLinks({ links, inline }: Props) {
             key={l.href}
             href={l.href}
             aria-current={active ? "page" : undefined}
-            className={`inline-flex min-h-11 items-center border-b-4 px-3 text-base text-white hover:bg-white/10 ${active ? "border-gold-300 font-bold" : "border-transparent font-semibold"}`}
+            className={`city-link ${active ? "font-semibold" : "font-medium"}`}
           >
             {l.label}
           </Link>
@@ -43,6 +45,21 @@ function InlineLinks({ links, inline }: Props) {
       })}
     </nav>
   );
+}
+
+/** Marks the page as scrolled (html[data-scrolled]) so the header can show its shadow, as the city site does. */
+export function HeaderScrollState() {
+  useEffect(() => {
+    const root = document.documentElement;
+    const update = () => root.toggleAttribute("data-scrolled", window.scrollY > 8);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", update);
+      root.removeAttribute("data-scrolled");
+    };
+  }, []);
+  return null;
 }
 
 function MenuSheet({ links, inline, signOutSlot }: Props) {
@@ -86,7 +103,7 @@ function MenuSheet({ links, inline, signOutSlot }: Props) {
         aria-label={open ? t("Close menu") : t("Menu")}
         title={open ? t("Close menu") : t("Menu")}
         onClick={() => setOpen((o) => !o)}
-        className={`shell-menu h-11 w-11 items-center justify-center rounded-lg border-2 border-white/60 hover:bg-white/10 ${inline ? "inline-flex xl:hidden" : "inline-flex"}`}
+        className={`shell-menu h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-white/10 ${inline ? "inline-flex xl:hidden" : "inline-flex"}`}
       >
         {open ? <CloseIcon /> : <MenuIcon />}
       </button>
@@ -94,9 +111,9 @@ function MenuSheet({ links, inline, signOutSlot }: Props) {
         <div
           ref={sheet}
           id="main-menu"
-          className={`shell-sheet absolute inset-x-0 top-full z-50 border-b border-slate-300 max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain bg-white text-base text-slate-900 shadow-lg ${inline ? "xl:hidden" : ""}`}
+          className={`shell-sheet sheet-drop absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-10rem)] overflow-y-auto overscroll-contain border-t border-white/20 bg-brand-700 text-base text-white shadow-lg ${inline ? "xl:hidden" : ""}`}
         >
-          <nav aria-label={t("Main menu")} className="mx-auto flex max-w-7xl flex-col px-4 py-2">
+          <nav aria-label={t("Main menu")} className="mx-auto flex max-w-7xl flex-col px-4 py-3">
             {links.map((l) => {
               const active = isActive(path, l.href);
               return (
@@ -105,13 +122,13 @@ function MenuSheet({ links, inline, signOutSlot }: Props) {
                   key={l.href}
                   href={l.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-12 items-center border-l-4 px-3 ${active ? "border-brand-700 bg-brand-50 font-bold text-brand-900" : "border-transparent font-semibold text-slate-700 hover:bg-brand-50 hover:text-brand-900"}`}
+                  className={`city-menu-link flex min-h-12 items-center rounded-lg px-3 text-white hover:bg-white/10 ${active ? "font-semibold" : "font-medium"}`}
                 >
-                  {l.label}
+                  <span className="city-dash">{l.label}</span>
                 </Link>
               );
             })}
-            {signOutSlot && <div className="mt-1 border-t border-slate-200 pt-1 sm:hidden">{signOutSlot}</div>}
+            {signOutSlot && <div className="mt-2 border-t border-white/20 pt-2 sm:hidden">{signOutSlot}</div>}
           </nav>
         </div>
       )}

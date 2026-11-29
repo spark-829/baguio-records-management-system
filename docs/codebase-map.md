@@ -96,7 +96,7 @@ Outside `(app)`: `src/app/login` (demo accounts in a scroll box `all-accounts.ts
 | `settings-diff.ts` | `changedSettings` (which admin settings actually changed) |
 | `user-list.ts`, `demo-accounts.ts` | admin user list filters and status; the sign-in page demo accounts by office (`?email=` prefill) |
 
-`src/components/`: account-menu (My account card with the language switch), alert-bell, badges, brand, icons (inline Lucide SVGs), nav-links (header links, Menu button and sheet), stat-strip (summary numbers), reports-nav (links between report pages), tab-nav (one tab style), lang-toggle, idle-logout,
+`src/components/`: account-menu (My account card with the language switch), alert-bell, badges, brand, icons (inline Lucide SVGs), nav-links (header links, Menu button and sheet, HeaderScrollState for the scroll shadow), stat-strip (summary numbers), reports-nav (links between report pages), tab-nav (one tab style), lang-toggle, idle-logout,
 scan-qr-button, rich, due-calendar, barangay-map, use-upload-prep (compress + thumbnail hook), use-exclusive-panel (header panels close each other).
 
 ## Database: `supabase/`

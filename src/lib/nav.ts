@@ -5,7 +5,7 @@ export function isActive(path: string, href: string) {
   return path === href || path.startsWith(href + "/");
 }
 
-/** Most links that fit in the header row at 1280px. More than this and the links live in the Menu sheet at every width. */
+/** Most links that fit beside the logo in the header bar at 1280px. More than this and the links live in the Menu sheet at every width. */
 export const INLINE_NAV_MAX = 6;
 
 /** True when the main links can sit inline in the header (a list of 0 also counts: nothing to fold away). */

@@ -3,12 +3,16 @@ import { BrandLockup } from "@/components/brand";
 import { LangToggle } from "@/components/lang-toggle";
 import { CodeIcon } from "@/components/icons";
 
-/** Header for pages people see before signing in (sign-in, terms, privacy): logo, language, and About the developer on the sign-in page only. */
+/**
+ * Header for pages people see before signing in (sign-in, tracking, survey, terms, privacy), in the same style as the
+ * signed-in header (after baguio.gov.ph): one tall teal bar with the logo and its two name lines, and the language switch.
+ * About the developer shows on the sign-in page only.
+ */
 export async function PublicHeader({ width = "max-w-7xl", developer = false }: { width?: string; developer?: boolean }) {
   const { t } = await getT();
   return (
-    <header className="on-dark border-b-4 border-gold-500 bg-brand-700 text-white">
-      <div className={`mx-auto flex ${width} flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 sm:py-3`}>
+    <header className="on-dark bg-brand-700 text-white">
+      <div className={`mx-auto flex ${width} flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2`}>
         <BrandLockup />
         <div className="ml-auto flex items-center gap-2">
           {developer && <DeveloperLink label={t("About the developer")} short={t("Developer")} />}
