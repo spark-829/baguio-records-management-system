@@ -7,7 +7,6 @@ import { MAX_UPLOAD_BYTES } from "../src/lib/upload-policy";
 const LOGIN_STRINGS = [
   "Please read and agree to the Terms of use and the Privacy notice before signing in.",
   "I have read and agree to the {terms} and the {privacy}, and I will use records for official work only.",
-  "The links open in a new tab, so what you typed stays here.",
   "Every sign-in, record you open and file you download is logged with your name, date, time and IP address.",
   "Terms of use",
   "Privacy notice",

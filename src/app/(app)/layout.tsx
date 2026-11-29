@@ -33,6 +33,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     ? [
         { href: "/", label: t("Security") },
         { href: "/admin/users", label: t("Users") },
+        { href: "/admin/messages", label: t("Messages") },
         { href: "/admin/offices", label: t("Offices") },
         { href: "/admin/access", label: t("Access history") },
         { href: "/admin/audit", label: t("Audit log") },
