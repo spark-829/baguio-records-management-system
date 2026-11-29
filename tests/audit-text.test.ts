@@ -82,4 +82,9 @@ describe("adminMaskedText", () => {
     expect(adminMaskedText("rms_routes", { record_id: "r1" }, lk)).toBeNull();
     expect(adminMaskedText("rms_profiles", { full_name: "A" }, lk)).toBeNull();
   });
+  it("uses the database's masked entries as they come", () => {
+    expect(adminMaskedText("rms_records", { tracking_no: "IN-2026-0009", confidentiality: "confidential", masked: true }, lk)).toBe("IN-2026-0009: confidential record (details hidden)");
+    expect(adminMaskedText("ai_chat", { confidentiality: "confidential", masked: true }, lk)).toBe("Confidential record (details hidden)");
+    expect(adminMaskedText("rms_routes", { record_id: "r1", masked: true }, lk)).toBe("IN-2026-0001: confidential record (details hidden)");
+  });
 });
