@@ -37,11 +37,11 @@ type Row = {
 
 export const generateMetadata = pageTitle("Dashboard");
 
-export default async function Dashboard({ searchParams }: { searchParams: Promise<{ scope?: string; cal?: string }> }) {
+export default async function Dashboard({ searchParams }: { searchParams: Promise<{ scope?: string; cal?: string; range?: string | string[]; office?: string | string[]; tx?: string | string[] }> }) {
   const { t, lang } = await getT();
   const me = await getProfile();
   const sp = await searchParams;
-  if (me.role === "admin") return <AdminDashboard me={me} />;
+  if (me.role === "admin") return <AdminDashboard me={me} sp={sp} />;
   if (isAuditOnly(me)) redirect("/admin/audit");
   const prefs = await getPrefs(me.id);
   const df = dateOpts(prefs);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { HEALTH_BADGE, attentionItems, findingText, healthRows, parseSecuritySummary } from "../src/lib/security-hub";
-import type { SecuritySummary } from "../src/lib/security-hub";
+import { HEALTH_BADGE, attentionItems, findingText, healthRows, healthSummary, parseSecuritySummary } from "../src/lib/security-hub";
+import type { HealthRow, SecuritySummary } from "../src/lib/security-hub";
 
 const NOW = new Date("2026-11-24T10:00:00Z");
 
@@ -173,5 +173,21 @@ describe("healthRows", () => {
     expect(healthRows(s, NOW)[2]).toMatchObject({ tone: "act", key: "1 account is locked now." });
     s.lockedNow = 3;
     expect(healthRows(s, NOW)[2]).toMatchObject({ tone: "act", key: "{n} accounts are locked now.", vars: { n: 3 } });
+  });
+});
+
+describe("healthSummary", () => {
+  const row = (tone: HealthRow["tone"]): HealthRow => ({ name: "x", href: "/", tone, key: "k", vars: {} });
+  it("says all work when every check is ok", () => {
+    expect(healthSummary([row("ok"), row("ok"), row("ok")])).toEqual({ tone: "ok", key: "All {n} checks are working.", vars: { n: 3 } });
+  });
+  it("counts one check that needs a look", () => {
+    expect(healthSummary([row("ok"), row("check"), row("ok")])).toEqual({ tone: "check", key: "{n} of {m} checks need a look.", vars: { n: 1, m: 3 } });
+  });
+  it("uses act when any check is act", () => {
+    expect(healthSummary([row("check"), row("act"), row("ok")])).toMatchObject({ tone: "act", vars: { n: 2, m: 3 } });
+  });
+  it("uses unknown when only unknown checks are left", () => {
+    expect(healthSummary([row("unknown"), row("ok")])).toMatchObject({ tone: "unknown", vars: { n: 1, m: 2 } });
   });
 });

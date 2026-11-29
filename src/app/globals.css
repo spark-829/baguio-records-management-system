@@ -44,6 +44,8 @@
   --color-line: #d3dbe3; /* card edges, dividers: decorative, never the only signal */
   --color-ink: #404040;
   --color-input-border: #7d8b99; /* 3.5:1 on white */
+  --color-chart-1: #1a8d70; --color-chart-2: #2f62a6; --color-chart-3: #c0602a; --color-chart-other: #7d8b99;
+  --color-heat-0: #ebf7f4; --color-heat-1: #addfd3; --color-heat-2: #6ab9a3; --color-heat-3: #1f6f5c; --color-heat-4: #0f4a3c;
 
   --font-sans: "Segoe UI", "Noto Sans", Roboto, "Helvetica Neue", Arial, system-ui, sans-serif;
   --font-mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, "Liberation Mono", monospace;
@@ -239,6 +241,7 @@ main table tbody tr:hover {
   margin: 12mm;
 }
 @media print {
+  figure { break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .print-only {
     display: block !important;
   }
@@ -300,6 +303,7 @@ html[data-contrast="high"] {
   --color-slate-200: #7d8b99;
   --color-slate-300: #7d8b99;
   --color-input-border: #4d5966;
+  --color-chart-1: #037b5e; --color-chart-2: #244f8f; --color-chart-3: #a94f17; --color-chart-other: #4d5966;
 }
 html[data-contrast="high"] main a:not([class*="btn"]) { text-decoration-line: underline; }
 html[data-contrast="high"] :focus-visible { outline: 4px solid #0f342c; }
@@ -320,6 +324,7 @@ html[data-contrast="high"] .shell-header { background-color: #0f342c; }
     --color-slate-200: #7d8b99;
     --color-slate-300: #7d8b99;
     --color-input-border: #4d5966;
+    --color-chart-1: #037b5e; --color-chart-2: #244f8f; --color-chart-3: #a94f17; --color-chart-other: #4d5966;
   }
   html:not([data-contrast="off"]) main a:not([class*="btn"]) { text-decoration-line: underline; }
   html:not([data-contrast="off"]) :focus-visible { outline: 4px solid #0f342c; }
@@ -446,4 +451,12 @@ html[data-navigating] { cursor: progress; }
   background-repeat: no-repeat;
   background-size: 100% 40px, 100% 40px, 100% 14px, 100% 14px;
   background-attachment: local, local, scroll, scroll;
+}
+
+/* Report charts in Windows forced colours: marks in CanvasText, the selected bar in Highlight, finished line dashed. */
+@media (forced-colors: active) {
+  [data-mark] { forced-color-adjust: none; background-color: CanvasText; }
+  [data-mark="sel"] { background-color: Highlight; }
+  svg [data-line] { stroke: CanvasText; }
+  svg [data-line="2"] { stroke-dasharray: 6 4; }
 }

@@ -33,7 +33,7 @@ export function BarList({ rows, max }: { rows: BarRow[]; max: number }) {
   );
 }
 
-function YAxis({ ticks, top }: { ticks: number[]; top: number }) {
+export function YAxis({ ticks, top }: { ticks: number[]; top: number }) {
   return (
     <div className="relative h-[200px]">
       {ticks.map((v) => (
@@ -45,7 +45,7 @@ function YAxis({ ticks, top }: { ticks: number[]; top: number }) {
   );
 }
 
-function XLabels({ labels, n, center }: { labels: { index: number; text: string }[]; n: number; center: boolean }) {
+export function XLabels({ labels, n, center }: { labels: { index: number; text: string }[]; n: number; center: boolean }) {
   const x = (i: number) => (center ? ((i + 0.5) / n) * 100 : n <= 1 ? 50 : (i / (n - 1)) * 100);
   return (
     <div className="relative mt-1 h-6">
@@ -148,28 +148,5 @@ export function Sparkline({ values }: { values: number[] }) {
     <svg viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true" focusable="false" className="block h-8 w-full shrink-0 sm:w-28">
       <polyline points={values.map((v, i) => `${x(i)},${y(v)}`).join(" ")} fill="none" stroke="var(--color-brand-700)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
     </svg>
-  );
-}
-
-/** One column per day, single series, square corners, 2px gaps, 0 baseline. */
-export function DayColumns({ values, ticks, labels }: { values: number[]; ticks: number[]; labels: { index: number; text: string }[] }) {
-  const top = ticks[ticks.length - 1] || 1;
-  return (
-    <div aria-hidden="true" className="grid grid-cols-[2.5rem_1fr] gap-x-2">
-      <YAxis ticks={ticks} top={top} />
-      <div>
-        <div className="relative h-[200px]">
-          {ticks.map((v) => (
-            <span key={v} className="absolute inset-x-0 border-t border-line" style={{ top: 100 - (v / top) * 100 + "%" }} />
-          ))}
-          <div className="absolute inset-0 flex items-end gap-[2px]">
-            {values.map((v, i) => (
-              <span key={i} className="block flex-1 bg-brand-700" style={{ height: (v / top) * 100 + "%" }} />
-            ))}
-          </div>
-        </div>
-        <XLabels labels={labels} n={values.length} center />
-      </div>
-    </div>
   );
 }
