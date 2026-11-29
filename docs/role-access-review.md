@@ -30,8 +30,9 @@ or RLS), so they show exactly the records in the Records column.
    choice, and changing an auditor's role failed silently (the database refuses `is_auditor` on non-viewers).
 4. Too broad (Vic chose "list only, confidential masked"; `20261126000600`, applied 2026-11-26): the Administrator read every
    confidential record, file and assistant answer although the role does no records work. Now hidden in the
-   database; the Bin and the audit log show confidential entries with details hidden. Raw audit rows still hold
-   the old values (the hash chain cannot be edited), so an admin calling the API directly could read them.
+   database; the Bin and the audit log show confidential entries with details hidden. Since 2026-11-29 (`20261129000200`)
+   the database also hides those audit entries from admins (policy + masked `rms_audit_entries`); the rows
+   themselves are unchanged, so the hash chain stays intact and auditors still read everything.
 5. Too narrow (fixed 2026-11-29, `20261129000100`): the DPO (City Legal head) could not run the "who viewed
    this person's records" report needed for data subject requests. Now on Reports for the DPO only
    (`/reports/person-access`); the full access log stays admin and auditor only.
