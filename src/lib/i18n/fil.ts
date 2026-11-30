@@ -2054,6 +2054,7 @@ export const FIL: Record<string, string> = {
   "No records match these filters in this period. Try a longer period or clear the filters.": "Walang record na tugma sa mga salaing ito sa panahong ito. Subukan ang mas mahabang panahon o alisin ang mga salain.",
   "That office was not found, so all offices are shown.": "Hindi nahanap ang opisinang iyon, kaya ipinapakita ang lahat ng opisina.",
   "The records list leaves out confidential records, so it can show fewer than this count.": "Hindi kasama sa listahan ng mga record ang mga kumpidensyal, kaya maaaring mas kaunti ang makikita kaysa sa bilang na ito.",
+  "Leaves out confidential records, which administrators cannot open, so totals can be lower than on the Dashboard.": "Hindi kasama ang mga kumpidensyal na record, na hindi mabubuksan ng mga administrator, kaya maaaring mas mababa ang mga kabuuan dito kaysa sa Dashboard.",
   "Try a longer period or clear the filters.": "Subukan ang mas mahabang panahon o alisin ang mga salain.",
   "No records were open in this period.": "Walang bukas na record sa panahong ito.",
   "No records were logged in this period.": "Walang naitalang record sa panahong ito.",

@@ -104,6 +104,9 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           <p className="text-sm text-slate-600">
             {isCentral(me) ? t("All offices") : t("Records {office} sent or holds", { office: me.office?.name ?? t("your office") })} · {from || to ? t("{a} to {b}", { a: fmtDate(from, lang), b: fmtDate(to, lang) }) : t("all dates")} · {t("{n} records", { n: s.total })}
           </p>
+          {me.role === "admin" && (
+            <p className="text-sm text-slate-600">{t("Leaves out confidential records, which administrators cannot open, so totals can be lower than on the Dashboard.")}</p>
+          )}
           <p className="print-only text-sm">{t("Prepared by {name} on {date}", { name: me.full_name, date: printedAt })}</p>
         </div>
         <Form action="/reports" prefetch={false} className="no-print flex flex-wrap items-end gap-2">

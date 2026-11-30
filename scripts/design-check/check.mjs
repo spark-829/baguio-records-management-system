@@ -165,8 +165,20 @@ function houseChecks(viewportName) {
   return out;
 }
 
+// Cloudflare's free plan answers some loads with a 503 (Error 1102). Retry those a few times so one
+// dropped load does not end the run; a page that keeps failing is still reported as LOAD.
+async function load(page, url) {
+  let res = null;
+  for (let i = 0; i < 5; i++) {
+    res = await page.goto(url, { waitUntil: "networkidle", timeout: 45000 }).catch(() => null);
+    if (res && res.status() < 500) return res;
+    await page.waitForTimeout(10000); // 1102 bursts can last a minute or two
+  }
+  return res;
+}
+
 async function signIn(page) {
-  await page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
+  await load(page, `${BASE}/login`);
   await page.fill("#email", process.env.RMS_EMAIL);
   await page.fill("#password", process.env.RMS_PASSWORD);
   await page.check('input[name="privacy"]');
@@ -174,7 +186,7 @@ async function signIn(page) {
 }
 
 async function checkPage(page, path, vp) {
-  const res = await page.goto(BASE + path, { waitUntil: "networkidle", timeout: 45000 });
+  const res = await load(page, BASE + path);
   const problems = [];
   if (!res || res.status() >= 400) return [{ id: "LOAD", msg: `HTTP ${res?.status()}` }];
   await page.addScriptTag({ content: axeSource });
@@ -222,9 +234,13 @@ for (const vp of VIEWPORTS) {
     await signIn(page);
     for (let p of paths.filter((x) => !PUBLIC.includes(x))) {
       if (p === "@record") {
-        await page.goto(`${BASE}/records`, { waitUntil: "networkidle" });
-        const href = await page.locator('a[href^="/records/"]:not([href="/records/new"])').first().getAttribute("href");
-        if (!href) continue;
+        // Two tries: a Cloudflare 1102 page has no record links. Skip (with a note) rather than lose every result.
+        let href = null;
+        for (let i = 0; i < 2 && !href; i++) {
+          await load(page, `${BASE}/records`);
+          href = await page.locator('a[href^="/records/"]:not([href="/records/new"])').first().getAttribute("href", { timeout: 15000 }).catch(() => null);
+        }
+        if (!href) { console.error(`@record skipped on ${vp.name}: no record link on /records`); continue; }
         p = href;
       }
       results.push({ path: p, viewport: vp.name, problems: await checkPage(page, p, vp) });
