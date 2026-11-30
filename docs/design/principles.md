@@ -118,6 +118,14 @@ including older and low-literacy users. Borrow freely.
 
 ## 5. Visual hierarchy and layout (Refactoring UI, Material, Apple HIG)
 
+- **No useless whitespace (Vic's rule, 2026-11-30).** Long content such as
+  FAQs, full account lists or long help text is folded by default (a
+  "Show all N ..." button, `<details>`, or a fixed-height scroll box), so
+  the page stays short and the footer is easy to reach. Side-by-side
+  columns must end at about the same height: never leave a short column
+  beside a long one with a large empty area. Fix it by folding, moving a
+  block to the shorter column or above both, or dropping to one column.
+
 - **Hierarchy through weight and colour first, size second.** Primary text
   dark, secondary text slate-600, never lighter than the AA tokens.
 - **Spacing scale**, not ad-hoc pixels: Tailwind steps 1, 2, 3, 4, 6, 8, 12.

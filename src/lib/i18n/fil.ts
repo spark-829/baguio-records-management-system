@@ -1929,6 +1929,8 @@ export const FIL: Record<string, string> = {
   "Still stuck? Message the administrator": "Hindi pa rin malinaw? Magmensahe sa administrator",
   "Tell the administrator the tracking number and what you were trying to do. Nothing you do here can break the system, and every change can be traced and corrected.": "Sabihin sa administrator ang tracking number at kung ano ang sinusubukan mong gawin. Walang magagawa rito na makasisira sa sistema, at masusubaybayan at maitatama ang bawat pagbabago.",
   "Search common questions": "Hanapin sa mga karaniwang tanong",
+  "Show all {n} common questions": "Ipakita ang lahat ng {n} karaniwang tanong",
+  "Hide common questions": "Itago ang mga karaniwang tanong",
   "1 question matches": "1 tanong ang tumutugma",
   "{n} questions match": "{n} tanong ang tumutugma",
   "No question matches those words. Try another word or {link}.": "Walang tanong na tumutugma sa mga salitang iyon. Sumubok ng ibang salita o {link}.",

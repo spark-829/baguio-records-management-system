@@ -48,6 +48,7 @@ time. Exit code 1 when anything is found.
 | D-HIER-1 | The page's main task is the most prominent thing; secondary info is quieter | Squint test on a screenshot | §5 |
 | D-EMPTY-1 | Empty, very long and error states look intentional | Search for nothing; long subject | §4 |
 | D-DESTROY-1 | Destructive actions are red, worded plainly and confirmed or undoable | Try delete / bin | §1.3, §3 |
+| D-SPACE-1 | No useless whitespace: long lists and FAQs folded by default; side-by-side columns end within about 150px of each other at 1280px; footer reachable without scrolling past empty space | Measure column heights at 1280 and 375 | §5 |
 | D-GENERIC-1 | No decoration-only cards, eyebrows, gradients or arrows | Screenshot review | §6 |
 | D-WEIGHT-1 | Change adds no UI library, web font, large image or decorative client JS | Read the diff | §7 |
 

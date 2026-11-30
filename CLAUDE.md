@@ -65,6 +65,9 @@ do not need to explore the tree.
 - Pure logic goes in `src/lib/` with a test in `tests/`.
 - Design: follow `docs/design/principles.md`; UI diffs must pass
   `docs/design/checklist.md` (`npm run design-check` for the automated half).
+- No useless whitespace: fold long content (FAQs, long lists) by default,
+  and never leave a short column beside a long one with a big empty area.
+  Columns end at about the same height; the footer is easy to reach.
 
 ## Model pipeline: plan -> implement -> review
 

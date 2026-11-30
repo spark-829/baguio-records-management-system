@@ -7,12 +7,20 @@ import { searchFaq } from "@/lib/help-faq";
 type Item = { id: string; q: string; a: string; link?: { href: string; label: string } };
 type Group = { label: string; items: Item[] };
 
-/** One search box over grouped question accordions. Text arrives already translated from the server. */
-export function HelpCenter({ groups, contactHref }: { groups: Group[]; contactHref?: string }) {
+/**
+ * One search box over grouped question accordions. Text arrives already translated from the server.
+ * `folded`: the full list starts hidden behind a toggle (sign-in page) so the page stays short;
+ * typing in the search box still shows the matching questions.
+ */
+export function HelpCenter({ groups, contactHref, folded = false }: { groups: Group[]; contactHref?: string; folded?: boolean }) {
   const t = useT();
   const id = useId();
+  const listId = `${id}-list`;
   const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(!folded);
   const typed = query.trim().length > 0;
+  const total = groups.reduce((n, g) => n + g.items.length, 0);
+  const showList = typed || open;
 
   const shown = useMemo(() => {
     const flat = groups.flatMap((g, gi) => g.items.map((i) => ({ ...i, gi })));
@@ -33,6 +41,12 @@ export function HelpCenter({ groups, contactHref }: { groups: Group[]; contactHr
           <NoMatch text={t("No question matches those words. Try another word or {link}.")} plain={t("No question matches those words. Try another word.")} href={contactHref} link={t("send a message to the administrator")} />
         </p>
       )}
+      {folded && !typed && (
+        <button type="button" className="btn-secondary mt-3" aria-expanded={open} aria-controls={listId} onClick={() => setOpen(!open)}>
+          {open ? t("Hide common questions") : t("Show all {n} common questions", { n: total })}
+        </button>
+      )}
+      <div id={listId} hidden={!showList}>
       {shown.map((g) => (
         <div key={g.label}>
           <h3 className="mt-4 font-semibold">{g.label}</h3>
@@ -54,6 +68,7 @@ export function HelpCenter({ groups, contactHref }: { groups: Group[]; contactHr
           ))}
         </div>
       ))}
+      </div>
     </div>
   );
 }
