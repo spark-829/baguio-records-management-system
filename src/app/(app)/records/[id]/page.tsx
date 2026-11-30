@@ -32,6 +32,7 @@ import { formatBytes } from "@/lib/upload-policy";
 import { DEFAULT_REF_LABEL } from "@/lib/reference-no";
 import { canMarkStep, charterSlowByRoute, parseSteps } from "@/lib/charter";
 import { CharterSteps } from "./charter-steps";
+import { TrackingCard } from "./tracking-card";
 import { OversightView } from "./oversight-view";
 import { parseCsv } from "@/lib/csv";
 
@@ -635,6 +636,20 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
         </section>
 
         <div className="min-w-0 space-y-4 lg:col-start-1 lg:row-span-3 lg:row-start-1">
+          {!deleted && (
+            <TrackingCard
+              routes={[...history].reverse()}
+              rec={{
+                status: rec.status,
+                direction: rec.direction,
+                created_at: rec.created_at,
+                origin_office: rec.origin_office ? { id: rec.origin_office_id, ...rec.origin_office } : null,
+                current_office: rec.current_office ? { id: rec.current_office_id, ...rec.current_office } : null,
+              }}
+              charter={charterSteps}
+              df={df}
+            />
+          )}
           {(rec.description || rec.content_text) && (
             <section className="card p-4" aria-labelledby="desc-h">
               <h2 id="desc-h" className="mb-2 font-semibold">{t("Description")}</h2>
