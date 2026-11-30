@@ -22,7 +22,7 @@ MFA-pending users. All queries use `createClient()` from
 | `/` dashboard | `page.tsx` (+ `components/due-calendar.tsx`); admins get the Dashboard (Overview tab), `security-hub.tsx` (`AdminDashboard`, 2 RPCs: `rms_admin_security_summary`, `rms_admin_dashboard_report`; Records report in `records-report.tsx`, `report-charts.tsx`, `report-client.tsx`; params `?range=&office=&tx=`); start screen by role from `startScreen()`: records desk, office window, office head, plain (`?cal=month` shows the calendar) |
 | `/records` list, search | `records/page.tsx`, `records/ai-search-box.tsx`, `records/list-announcer.tsx` (screen reader line after the list changes); saved-view tabs for everyone (records desk adds Ready to send out and Sent out) |
 | `/records/new` register | `records/new/{page,register-form,actions}.tsx` (scan to prefill; `?reply_to=IN-...` starts a reply) |
-| `/records/[id]` detail | `records/[id]/page.tsx`, `forms.tsx` (Actions panel with named buttons, attach, `NoteForm`), `actions.ts`, `summary-box.tsx`; one layout for every role |
+| `/records/[id]` detail | `records/[id]/page.tsx`, `forms.tsx` (Actions panel with named buttons, attach, `NoteForm`), `actions.ts`, `summary-box.tsx`, `tracking-card.tsx` (parcel-style Tracking card: stage bar, offices passed through newest first, next steps; from the history rows already read, `lib/tracking.ts`); one layout for every role |
 | `/records/[id]/slip`, `/receipt` | routing slip with QR, QR receipt |
 | `/r/[tracking]` | QR scan landing, `receive-form.tsx` (receive by QR) |
 | `/assistant` | `assistant/chat.tsx` (records chat, also used in the right-hand panel of `components/assistant-launcher.tsx`) |
@@ -60,6 +60,7 @@ Outside `(app)`: `src/app/login` (demo accounts in a scroll box `all-accounts.ts
 | `types.ts`, `labels.ts` | Role/Status/Profile types; labels, `STATUS_ORDER`, `maskName`, dates (`fmtDate`, `fmtDateTime`, `fmtTime` take the person's date format) |
 | `workflow.ts` | actions, `allowedActions`, `nextStatus`, `isOverdue`, `isAlreadyReceived`, `primaryAction`, `actionButtons`, `BUTTON_LABEL`, `canAttach` (mirror of `rms_can_attach`; admins get no record actions) |
 | `security-hub.ts`, `admin-dashboard.ts`, `flow-analytics.ts` | pure: admin Dashboard parser, attention items, health rows, finding text; `admin-dashboard.ts` (report params, parser, office fold, type ranking, heat grid and scale, CSV data links, trend text); Record flow parser, ranking, ticks, open-pile line, top-N-plus-other, KPI comparison, text helpers |
+| `tracking.ts` | pure: `buildStops` (office visits with sent, received, finished, left times), `stages` (5-stage bar), `nextSteps`, `spanText` |
 | `history.ts`, `audit-text.ts` | `newestFirst`, `collapseSteps`, `foldMiddle` (history order, citizen progress); `routeText` (audit routing rows), `adminMaskedText` (confidential details hidden from admins) |
 | `search.ts` | record search filters → `rms_search_records_v6` (v5 plus `p_sort`; falls back to v5) |
 | `account-prefs.ts`, `account-activity.ts` | pure: My settings cookie (`rms-prefs`, display cookies), parsers, landing options, `passwordErrors`; "My recent activity" rows and sentences |
