@@ -83,6 +83,12 @@ For code changes (features, bug fixes, refactors) use the subagents in
    Stop after 3 rounds and report what is open.
 5. Commit, push or open a PR only after `VERDICT: APPROVE`.
 
+Effort (Opus agents): designer, planner and reviewer default to `effort:
+medium` (agent frontmatter). Start the planner and reviewer with
+`effort: "high"` only when the task touches security, access rules (roles,
+RLS, permissions, guard triggers) or the database (SQL, migrations, seed
+data). Everything else that uses Opus stays at medium.
+
 Small fixes in one file with an obvious change: the main session writes a
 short plan itself and skips the planner. Skip the whole pipeline for
 questions, one-line edits, config values and pure docs; say so in one line.
