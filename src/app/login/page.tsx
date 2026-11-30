@@ -27,6 +27,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { error, next, email } = await searchParams;
   const nextPath = safeNextPath(next) ?? "";
   const prefill = demoEmailParam(email);
+  const demo = process.env.RMS_PRODUCTION !== "1";
   return (
     <div className="flex min-h-screen flex-col">
       <a href="#main" className="sr-only z-50 rounded-lg bg-white px-4 py-3 font-semibold text-brand-800 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
@@ -34,8 +35,13 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       </a>
       <PublicHeader developer />
       <main id="main" className="flex-1 bg-page px-4 py-8 sm:py-12">
-        <div className="mx-auto mb-6 w-full max-w-5xl"><StatusLine /></div>
-        <div className="mx-auto grid w-full max-w-5xl items-start gap-8 md:grid-cols-2">
+        {/* No useless whitespace (docs/design/principles.md): on wide screens the intro sits above both
+            columns so the two columns end at about the same height; with no demo list there is one column. */}
+        <div className={`mx-auto mb-6 w-full ${demo ? "max-w-5xl" : "max-w-xl"}`}>
+          <StatusLine />
+          <p className={`mt-4 text-lg text-slate-700 ${demo ? "hidden md:block" : ""}`}>{t("Register incoming and outgoing documents, route them between offices, see where each one is, and find it again in seconds.")}</p>
+        </div>
+        <div className={`mx-auto grid w-full items-start gap-8 ${demo ? "max-w-5xl md:grid-cols-2" : "max-w-xl"}`}>
           <div className="space-y-8">
           <div className="card p-6 sm:p-8">
             <h1 className="text-2xl font-bold">{t("Sign in")}</h1>
@@ -51,7 +57,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               <a href="/login/forgot" className="tap-link font-semibold text-brand-700 underline">{t("Ask for password help")}</a>
               <a href="/track" className="tap-link font-semibold text-brand-700 underline">{t("Track your document")}</a>
             </p>
-            <HelpCenter groups={buildFaqGroups(faqFor({ signedIn: false }), t)} contactHref="#contact-admin" />
+            <HelpCenter groups={buildFaqGroups(faqFor({ signedIn: false }), t)} contactHref="#contact-admin" folded />
             <div className="mt-4 border-t border-brand-200 pt-4"><ContactAdmin signedIn={false} page="/login" collapsible /></div>
             <p className="mt-3 flex flex-wrap gap-x-5">
               <a href="/terms" className="tap-link font-semibold text-brand-700 underline">{t("Terms of use")}</a>
@@ -60,10 +66,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </section>
           </div>
           <div>
-            <p className="text-lg text-slate-700">{t("Register incoming and outgoing documents, route them between offices, see where each one is, and find it again in seconds.")}</p>
+            {demo && <p className="mb-6 text-lg text-slate-700 md:hidden">{t("Register incoming and outgoing documents, route them between offices, see where each one is, and find it again in seconds.")}</p>}
             {/* The demo account list is for this portfolio demo only; RMS_PRODUCTION=1 hides it (QA-102). */}
-            {process.env.RMS_PRODUCTION !== "1" && (
-            <section className="card mt-6 p-5" aria-labelledby="demo-accounts">
+            {demo && (
+            <section className="card p-5" aria-labelledby="demo-accounts">
               <h2 id="demo-accounts" className="text-lg font-bold">{t("Demo accounts (password: Demo@2026)")}</h2>
               <div className="mt-4"><TryAs /></div>
               <h3 className="mt-5 font-semibold text-ink">{t("Good places to start")}</h3>
@@ -79,7 +85,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               <AllAccounts next={nextPath} />
             </section>
             )}
-            <p className="mt-4 text-sm text-slate-600">
+            <p className={`text-sm text-slate-600 ${demo ? "mt-4" : ""}`}>
               {t("Portfolio demo built by")}{" "}
               <a href="/developer" className="font-semibold text-brand-700 underline">Vicson Yaris</a>.{" "}
               {t("Not an official City Government system; all data is fictional.")}

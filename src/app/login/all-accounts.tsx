@@ -22,7 +22,7 @@ export function AllAccounts({ next }: { next: string }) {
         role="region"
         aria-labelledby="all-accounts-h"
         tabIndex={0}
-        className="scroll-fade mt-2 h-80 overflow-y-auto overscroll-contain rounded-lg border border-slate-300 px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700"
+        className="scroll-fade mt-2 h-80 overflow-y-auto md:h-56 overscroll-contain rounded-lg border border-slate-300 px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700"
       >
         {ready ? (
           <div className="space-y-4 pb-2">
