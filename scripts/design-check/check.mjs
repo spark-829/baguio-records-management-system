@@ -222,9 +222,13 @@ for (const vp of VIEWPORTS) {
     await signIn(page);
     for (let p of paths.filter((x) => !PUBLIC.includes(x))) {
       if (p === "@record") {
-        await page.goto(`${BASE}/records`, { waitUntil: "networkidle" });
-        const href = await page.locator('a[href^="/records/"]:not([href="/records/new"])').first().getAttribute("href");
-        if (!href) continue;
+        // Two tries: a Cloudflare 1102 page has no record links. Skip (with a note) rather than lose every result.
+        let href = null;
+        for (let i = 0; i < 2 && !href; i++) {
+          await page.goto(`${BASE}/records`, { waitUntil: "networkidle" });
+          href = await page.locator('a[href^="/records/"]:not([href="/records/new"])').first().getAttribute("href", { timeout: 15000 }).catch(() => null);
+        }
+        if (!href) { console.error(`@record skipped on ${vp.name}: no record link on /records`); continue; }
         p = href;
       }
       results.push({ path: p, viewport: vp.name, problems: await checkPage(page, p, vp) });

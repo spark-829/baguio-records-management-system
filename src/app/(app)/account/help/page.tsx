@@ -19,7 +19,7 @@ export const generateMetadata = pageTitle("Help");
 export default async function HelpPage() {
   const [me, settings, { t }] = await Promise.all([getProfile(), getSettings(), getT()]);
   const central = isCentral(me);
-  const S = (s: string, vars?: Record<string, string | number>) => <Step text={t(s, vars)} />;
+  const S = (s: string, vars?: Record<string, string | number>) => <Step text={t(s, vars)} label={(x) => t(x)} />;
   return (
     <div className="max-w-3xl space-y-5 text-[1.0625rem] leading-relaxed">
       <div>
@@ -212,18 +212,18 @@ function Topic({ id, title, children }: { id: string; title: string; children: R
 const KBD = "rounded border border-slate-300 bg-slate-50 px-1.5";
 const TOKEN = /(\[\[[^\]]+\]\]|_[^_]+_|<r>[^<]+<\/r>|<o>[^<]+<\/o>|<g>[^<]+<\/g>|<k>[^<]+<\/k>|<req>)/g;
 
-/** One help step, with its marks turned into buttons, labels, colors and keys. */
-function Step({ text }: { text: string }) {
+/** One help step, with its marks turned into buttons, labels, colors and keys. Button and label names go through `label` so they match the translated screen. */
+function Step({ text, label }: { text: string; label: (s: string) => string }) {
   return (
     <li>
       {text.split(TOKEN).map((part, i) => {
-        if (part.startsWith("[[")) return <Btn key={i}>{part.slice(2, -2)}</Btn>;
+        if (part.startsWith("[[")) return <Btn key={i}>{label(part.slice(2, -2))}</Btn>;
         if (part === "<req>") return <span key={i} className="font-semibold text-red-700">*</span>;
-        if (part.startsWith("<r>")) return <strong key={i} className="text-red-700">{part.slice(3, -4)}</strong>;
-        if (part.startsWith("<o>")) return <strong key={i} className="text-amber-800">{part.slice(3, -4)}</strong>;
-        if (part.startsWith("<g>")) return <strong key={i} className="text-emerald-800">{part.slice(3, -4)}</strong>;
+        if (part.startsWith("<r>")) return <strong key={i} className="text-red-700">{label(part.slice(3, -4))}</strong>;
+        if (part.startsWith("<o>")) return <strong key={i} className="text-amber-800">{label(part.slice(3, -4))}</strong>;
+        if (part.startsWith("<g>")) return <strong key={i} className="text-emerald-800">{label(part.slice(3, -4))}</strong>;
         if (part.startsWith("<k>")) return <kbd key={i} className={KBD}>{part.slice(3, -4)}</kbd>;
-        if (/^_[^_]+_$/.test(part)) return <em key={i}>{part.slice(1, -1)}</em>;
+        if (/^_[^_]+_$/.test(part)) return <em key={i}>{label(part.slice(1, -1))}</em>;
         return <Fragment key={i}>{part}</Fragment>;
       })}
     </li>
