@@ -60,6 +60,7 @@ export function SiteFooter({ className = "mt-10", help = false }: { className?: 
           <strong className="font-semibold text-white">{t("Demo system — not an official City Government of Baguio service.")}</strong>{" "}
           {t("All names and records shown are fictional.")}{" "}
           <a href="/developer" className="tap-link font-semibold text-white underline">{t("About the developer")}</a>
+          <span className="mt-1 block text-xs text-brand-100">{t("© 2026 Vicson Yaris. All rights reserved.")}</span>
         </p>
       </div>
     </footer>
