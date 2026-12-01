@@ -95,11 +95,7 @@ export default function DeveloperPage() {
             ))}
           </ul>
           <p className="mt-4 text-slate-700">
-            Built with Next.js, TypeScript and Supabase PostgreSQL, running on Cloudflare.{" "}
-            <a className="font-medium text-brand-700 underline" href="https://github.com/spark-829/baguio-records-management-system" target="_blank" rel="noopener noreferrer">
-              See the source code
-            </a>
-            .
+            Built with Next.js, TypeScript and Supabase PostgreSQL, running on Cloudflare. Source code available on request.
           </p>
         </section>
 

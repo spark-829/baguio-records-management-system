@@ -4,6 +4,8 @@ A working demo of a city government Records Management System: register incoming
 
 > Portfolio project by Vic. It is not an official City Government of Baguio system, and all data in it is fictional.
 
+> © 2026 Vicson Yaris. All rights reserved. The code is viewable for evaluation only: no copying, modifying, redistribution or use without written permission. See [LICENSE](LICENSE).
+
 ## Modules
 
 | Module | Where |

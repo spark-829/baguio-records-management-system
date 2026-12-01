@@ -10,7 +10,7 @@ export type LegalSection = { id: string; heading: string; paras: string[]; list?
 export type LegalDoc = { title: string; intro: string[]; sections: LegalSection[] };
 
 /** Last change to either text, shown under the title (ISO date). */
-export const LEGAL_UPDATED = "2026-11-26";
+export const LEGAL_UPDATED = "2026-12-01";
 
 /** Default security settings (rms_settings rows from migrations 20261120000400 and 20261126000200, upload-policy.ts). */
 export const LEGAL_VARS = { tries: 5, lockMinutes: 15, idleMinutes: 15, maxHours: 12, maxMb: MAX_UPLOAD_BYTES / (1024 * 1024) };
@@ -109,6 +109,13 @@ export const TERMS: LegalDoc = {
       paras: [
         "For help with your account or a locked account, contact the administrator of the system. For a forgotten password, use Forgot password? on the sign-in page: the request goes to the administrator.",
         "How personal data is handled is explained in the privacy notice.",
+      ],
+    },
+    {
+      id: "copyright",
+      heading: "Copyright",
+      paras: [
+        "© 2026 Vicson Yaris. All rights reserved. The source code of this system may be viewed for evaluation only. It may not be copied, changed, shared or used without written permission from Vicson Yaris.",
       ],
     },
   ],
